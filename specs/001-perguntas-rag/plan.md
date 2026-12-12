@@ -44,7 +44,7 @@ até 3 s (só o porteiro)
 caracteres + persona + 2 exemplos ≈ 2,5 mil tokens) e pausa de 20 s entre perguntas na avaliação;
 chaves só em `backend/.env`; logs sem texto da pergunta
 
-**Scale/Scope**: 1 condomínio, 5 PDFs (~27 páginas, ~80 trechos), uso de demonstração
+**Scale/Scope**: 1 condomínio, 5 PDFs (27 páginas, 70 trechos — um por artigo/item, research R12), uso de demonstração
 
 ## Constitution Check
 

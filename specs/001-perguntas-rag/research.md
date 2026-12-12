@@ -25,6 +25,8 @@ Fase 0. Cada item: decisão, por quê, alternativas.
 - **Rationale**: o mxbai é treinado assim; melhora a recuperação de perguntas curtas.
 - **Alternatives**: sem prefixo (como no Colab). Se a suíte `recuperacao` passar igual sem
   prefixo, fica sem, para ficar idêntico ao Colab — decisão tomada pelo teste.
+- **Resultado (2026-12-12)**: mesmo placar com e sem prefixo (7/8 com trecho por página, 8/8 com
+  trecho por artigo). Decisão final: **sem prefixo**, igual ao Colab.
 
 ## R3. Referência do artigo/item por regex
 
@@ -106,3 +108,24 @@ Fase 0. Cada item: decisão, por quê, alternativas.
   `TestClient`, compara `status`, `motivo` e `fontes[0]` (documento + artigo), `alteracao` não
   nula quando esperada; `time.sleep(20)` entre itens que chamam o Groq.
 - **Rationale**: Princípio VI; comparar fonte/status evita testes frágeis por texto de horário.
+
+## R12. Um trecho por artigo (ajuste após a 1ª rodada do gabarito)
+
+- **Decision**: antes do `RecursiveCharacterTextSplitter` (que continua 1000/200 com os mesmos
+  separadores), cada página é dividida em blocos de um artigo com seus parágrafos, ou um item de
+  ata (`blocos_por_artigo` em `app/indice.py`). Resultado: 70 trechos (antes 29).
+- **Rationale**: as páginas têm menos de 1000 caracteres, então o splitter sozinho gerava 1
+  trecho por página com 2–4 artigos misturados. Na pergunta do lixo, os Arts. 23–25 juntos
+  diluíram o embedding e a fonte ficou fora do top-3 (recuperação 7/8). Com 1 artigo por trecho:
+  8/8, com e sem prefixo de consulta.
+- **Alternatives**: chunk_size menor (não resolve: páginas de 300 caracteres continuariam
+  inteiras); trocar para `intfloat/multilingual-e5-base` com `query:`/`passage:` (desnecessário:
+  o ajuste de chunk bastou; fica registrado como próximo passo se a recuperação cair abaixo
+  de 7/8 com documentos novos).
+
+## R13. Embeddings em CPU e float32
+
+- **Decision**: `HuggingFaceEmbeddings(model_kwargs={"device": "cpu", "model_kwargs":
+  {"dtype": "float32"}})`, configurável por `EMBEDDINGS_DEVICE`.
+- **Rationale**: o torch instalado não tem kernel para a GPU desta máquina ("no kernel image is
+  available"); em CPU o modelo carregava em float16 e a ingestão levava 138 s; em float32, 34 s.

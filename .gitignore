@@ -11,6 +11,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 backend/faiss_index/
+backend/logs/
 
 # Android (app-android tem o próprio .gitignore para build/.gradle/.idea)
 local.properties
