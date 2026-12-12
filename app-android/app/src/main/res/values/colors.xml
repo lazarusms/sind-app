@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sind_paper">#FAFAF7</color>
+    <color name="sind_ink">#1A1A1A</color>
+    <!-- Fixas (não mudam no modo escuro): ícone do app. -->
+    <color name="sind_paper_fixed">#FAFAF7</color>
+    <color name="sind_ink_fixed">#1A1A1A</color>
+    <color name="sind_highlight">#F5D547</color>
+</resources>

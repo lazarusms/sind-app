@@ -1,0 +1,25 @@
+# Segredos (nunca no Git)
+.env
+*.env
+!.env.example
+.claude/settings.local.json
+
+# Python (backend)
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+backend/faiss_index/
+
+# Android (app-android tem o próprio .gitignore para build/.gradle/.idea)
+local.properties
+
+# Sistema
+.DS_Store
+
+# Anotações pessoais
+01-analise-tecnica.md
+0*-*.html
+05-prompt-claude-design.md
+visao-geral-disciplina.txt
