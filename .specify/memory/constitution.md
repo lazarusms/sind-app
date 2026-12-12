@@ -1,50 +1,89 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Constituição do Sind (síndico digital)
+
+O Sind responde ao morador, de forma curta e com a fonte, perguntas sobre as regras do
+condomínio (convenção, regimento interno e atas de assembleia).
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Resposta com fonte ou "não encontrei" (INEGOCIÁVEL)
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+- Toda resposta MUST citar documento, artigo (ou item de ata), página e data da versão vigente.
+- Se os trechos recuperados não sustentam a resposta, o Sind MUST dizer que não encontrou e
+  indicar onde procurou; MUST NOT inventar regra nem completar com conhecimento geral.
+- Uma resposta sem fonte é um defeito, não uma resposta parcial.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+Justificativa: o valor do produto é a confiança; uma regra inventada causa conflito real entre
+vizinhos.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Chaves só no backend
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+- Nenhuma chave de API (Groq, Gemini, Hugging Face ou outra) MUST aparecer no app Android nem em
+  arquivo versionado no Git.
+- As chaves vivem apenas em `backend/.env`, que está no `.gitignore`; o app fala só com o backend.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Justificativa: APK e repositório são públicos na prática; chave exposta é chave vazada.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Privacidade do morador
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- Nenhuma resposta MUST conter nome, unidade, telefone, débito ou outro dado pessoal de morador,
+  mesmo que esteja num documento indexado.
+- Documentos de exemplo MUST ser fictícios (Residencial Jardim das Palmeiras) e sem dados de
+  moradores reais.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Justificativa: atas costumam citar pessoas e inadimplentes; o Sind fala de regras, não de pessoas.
+
+### IV. Regra mais recente vence, e a mudança é avisada
+
+- Quando uma ata altera um artigo, a resposta MUST usar o texto mais recente e MUST avisar a
+  alteração (qual ata, data e valor anterior).
+- Documentos e trechos MUST carregar data para que a precedência seja verificável.
+
+Justificativa: o morador que leu o regimento antigo precisa saber que a regra mudou.
+
+### V. Spec antes do código
+
+- Quando a IA errar (resposta errada, fonte errada, alucinação), a correção MUST começar pela spec
+  (critério de aceite, caso de teste ou regra do prompt) e só depois pelo código.
+- Toda feature nasce em `specs/` pelo fluxo Spec Kit (specify → plan → tasks → implement).
+
+Justificativa: corrigir só o código esconde o erro; corrigir a spec impede que ele volte.
+
+### VI. Critério de aceite e teste
+
+- Nenhuma feature MUST entrar sem critério de aceite escrito e teste que o verifique.
+- Para o RAG, os testes MUST incluir perguntas com resposta conhecida (artigo e página esperados),
+  uma pergunta sem resposta nos documentos e uma regra alterada por ata.
+
+Justificativa: sem teste não há como saber se a troca de modelo, prompt ou chunking piorou algo.
+
+## Stack e Restrições
+
+- **App**: app Android existente em Kotlin/Jetpack Compose (`app-android/`, descrito em
+  `specs/000-app-android/spec.md`); hoje usa `FakeSindRepository`, a ser trocado pela API.
+- **Backend**: Python com FastAPI e LangChain.
+- **RAG** (como no Colab da aula): `PyPDFLoader`; `RecursiveCharacterTextSplitter` com
+  `chunk_size=1000` e `chunk_overlap=200`; embeddings Hugging Face `mxbai-embed-large-v1`;
+  índice FAISS; recuperação com `k=3`; geração com `ChatGroq` (gpt-oss) encadeado em LCEL.
+- **Porteiro**: Gemini Decisions (`gemini-decision-1`) decide, antes do RAG, se a pergunta é
+  sobre regras do condomínio, se deve ir ao síndico ou se deve ser recusada.
+- **Documentos**: PDFs com texto selecionável em `backend/dados/`, no formato da skill
+  `documento-condominio`.
+- **Fora de escopo**: multi-condomínio, OCR de documentos escaneados, deploy em nuvem.
+
+## Fluxo de Desenvolvimento
+
+- Toda mudança de comportamento passa por `specs/<NNN-feature>/` (spec, plan, tasks).
+- O harness do projeto (CLAUDE.md, hooks, MCP, skills) MUST ser respeitado; hooks que bloqueiam
+  leitura de `.env` não devem ser contornados.
+- Antes de um commit: testes do backend verdes e nenhuma chave no diff.
+- Cada erro relevante da IA vira um caso de teste antes da correção (Princípio V).
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+Esta constituição prevalece sobre outras práticas do projeto. Emendas são feitas com
+`/speckit-constitution`, registradas no Git e versionadas em SemVer: MAJOR para remover ou
+redefinir um princípio, MINOR para adicionar princípio ou seção, PATCH para redação. Planos
+(`/speckit-plan`) e análises (`/speckit-analyze`) MUST verificar a conformidade com os princípios;
+qualquer exceção precisa ser justificada por escrito na spec da feature.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-12 | **Last Amended**: 2026-12-12
