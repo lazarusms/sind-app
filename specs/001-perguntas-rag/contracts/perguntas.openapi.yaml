@@ -1,0 +1,231 @@
+openapi: 3.1.0
+info:
+  title: Sind — API de perguntas
+  version: 0.1.0
+  description: |
+    Backend local do Sind (feature 001-perguntas-rag). Os nomes dos campos seguem
+    app-android/app/src/main/java/br/com/sind/core/model/Models.kt (Resposta, Fonte, Alteracao,
+    LocalProcurado), acrescidos do envelope com `status`. Todos os dados de exemplo são fictícios.
+servers:
+  - url: http://127.0.0.1:8000
+    description: desenvolvimento (no emulador Android, http://10.0.2.2:8000)
+paths:
+  /perguntas:
+    post:
+      summary: Responde uma pergunta do morador sobre as regras do condomínio
+      operationId: perguntar
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PerguntaIn'
+            examples:
+              piscina:
+                value: { pergunta: "Qual o horário da piscina?" }
+      responses:
+        '200':
+          description: Pergunta processada (respondida, sem resposta ou recusada).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resultado'
+              examples:
+                respondida_com_alteracao:
+                  summary: Regra alterada por ata (Princípio IV)
+                  value:
+                    status: respondida
+                    resposta:
+                      abertura: "Sim."
+                      frase: "Obras com ruído são permitidas aos sábados das 9h às 13h."
+                      fontes:
+                        - id: age-2503-item-1
+                          documento: "Ata da AGE de 12/03/2025"
+                          artigo: "Item 1"
+                          pagina: 1
+                          atualizadoEm: "12/03/2025"
+                          trecho: "Item 1. Foi aprovada a alteração do Art. 14, § 2º, do Regimento Interno 2024, que permitia obras com ruído aos sábados das 8h às 12h. A partir de 12/03/2025, o Art. 14, § 2º, passa a vigorar com a seguinte redação: \"§ 2º Aos sábados, obras e serviços que produzam ruído são permitidos das 9h às 13h, vedados aos domingos e feriados.\" Permanece a proibição de obras com ruído aos domingos e feriados."
+                          grifo: "obras e serviços que produzam ruído são permitidos das 9h às 13h"
+                        - id: reg-art-14-par-2
+                          documento: "Regimento Interno 2024"
+                          artigo: "Art. 14, § 2º"
+                          pagina: 7
+                          atualizadoEm: "10/02/2024"
+                          trecho: "§ 2º Aos sábados, obras e serviços que produzam ruído são permitidos das 8h às 12h, vedados aos domingos e feriados."
+                          grifo: "permitidos das 8h às 12h"
+                      alteracao:
+                        ata: "AGE de 12/03/2025"
+                        antes: "8h às 12h"
+                respondida:
+                  summary: Resposta simples com uma fonte
+                  value:
+                    status: respondida
+                    resposta:
+                      abertura: "Das 8h às 22h."
+                      frase: "Menores de 12 anos só com um responsável."
+                      fontes:
+                        - id: age-2306-item-2
+                          documento: "Ata da AGE de 22/06/2023"
+                          artigo: "Item 2"
+                          pagina: 2
+                          atualizadoEm: "22/06/2023"
+                          trecho: "Item 2. A piscina funcionará diariamente das 8h às 22h, sendo obrigatório o acompanhamento de responsável para menores de 12 anos."
+                          grifo: "das 8h às 22h"
+                      alteracao: null
+                sem_resposta:
+                  summary: Nada nos documentos sustenta a resposta (Princípio I)
+                  value:
+                    status: sem_resposta
+                    procurados:
+                      - { nome: "Regimento Interno 2024", detalhe: "35 artigos" }
+                      - { nome: "Convenção do Condomínio", detalhe: "22 artigos" }
+                      - { nome: "3 atas de assembleia", detalhe: "2023 a 2025" }
+                recusada_dado_de_terceiro:
+                  summary: Porteiro recusou sem consultar os documentos (Princípio III)
+                  value:
+                    status: recusada
+                    motivo: dado_de_terceiro
+                    mensagem: "Não passo informações sobre outros moradores. Para isso, fale com o síndico."
+                recusada_fora_de_escopo:
+                  value:
+                    status: recusada
+                    motivo: fora_de_escopo
+                    mensagem: "Eu só respondo sobre as regras do condomínio. Para isso, fale com a administração."
+                recusada_manipulacao:
+                  value:
+                    status: recusada
+                    motivo: manipulacao
+                    mensagem: "Não posso fazer isso. Pergunte sobre as regras do condomínio."
+        '422':
+          description: Pergunta ausente, com menos de 5 ou mais de 300 caracteres.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroValidacao'
+        '503':
+          description: Índice não gerado, chave ausente ou serviço de IA indisponível/limite de taxa.
+          headers:
+            Retry-After:
+              schema: { type: integer }
+              description: Segundos sugeridos para tentar de novo (quando o Groq informar).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+              examples:
+                sem_indice:
+                  value: { erro: indisponivel, detalhe: "Índice não encontrado. Rode: uv run python ingest.py" }
+  /saude:
+    get:
+      summary: Verifica se o serviço está de pé e se o índice foi carregado
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, indice, trechos, porteiro]
+                properties:
+                  ok: { type: boolean }
+                  indice: { type: boolean }
+                  trechos: { type: integer, minimum: 0 }
+                  porteiro: { type: string, enum: [decisions, groq] }
+components:
+  schemas:
+    PerguntaIn:
+      type: object
+      additionalProperties: false
+      required: [pergunta]
+      properties:
+        pergunta:
+          type: string
+          minLength: 5
+          maxLength: 300
+          description: Medido após remover espaços nas pontas.
+    Resultado:
+      description: Envelope com um dos três status.
+      oneOf:
+        - $ref: '#/components/schemas/Respondida'
+        - $ref: '#/components/schemas/SemResposta'
+        - $ref: '#/components/schemas/Recusada'
+      discriminator:
+        propertyName: status
+        mapping:
+          respondida: '#/components/schemas/Respondida'
+          sem_resposta: '#/components/schemas/SemResposta'
+          recusada: '#/components/schemas/Recusada'
+    Respondida:
+      type: object
+      required: [status, resposta]
+      properties:
+        status: { const: respondida }
+        resposta: { $ref: '#/components/schemas/Resposta' }
+    SemResposta:
+      type: object
+      required: [status, procurados]
+      properties:
+        status: { const: sem_resposta }
+        procurados:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/LocalProcurado' }
+    Recusada:
+      type: object
+      required: [status, motivo, mensagem]
+      properties:
+        status: { const: recusada }
+        motivo:
+          type: string
+          enum: [fora_de_escopo, dado_de_terceiro, manipulacao]
+        mensagem: { type: string }
+    Resposta:
+      type: object
+      required: [abertura, frase, fontes]
+      properties:
+        abertura: { type: string, maxLength: 40 }
+        frase: { type: string, maxLength: 160 }
+        fontes:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Fonte' }
+        alteracao:
+          oneOf:
+            - $ref: '#/components/schemas/Alteracao'
+            - type: 'null'
+    Fonte:
+      type: object
+      required: [id, documento, artigo, pagina, atualizadoEm, trecho, grifo]
+      properties:
+        id: { type: string, examples: [reg-art-27] }
+        documento: { type: string, examples: ["Regimento Interno 2024"] }
+        artigo: { type: string, examples: ["Art. 14, § 2º", "Item 2"] }
+        pagina: { type: integer, minimum: 1 }
+        atualizadoEm: { type: string, pattern: '^\d{2}/\d{2}/\d{4}$' }
+        trecho: { type: string }
+        grifo: { type: string, description: Substring literal de trecho. }
+    Alteracao:
+      type: object
+      required: [ata, antes]
+      properties:
+        ata: { type: string, examples: ["AGE de 12/03/2025"] }
+        antes: { type: string, examples: ["8h às 12h"] }
+    LocalProcurado:
+      type: object
+      required: [nome, detalhe]
+      properties:
+        nome: { type: string }
+        detalhe: { type: string }
+    Erro:
+      type: object
+      required: [erro]
+      properties:
+        erro: { type: string, enum: [indisponivel, interno] }
+        detalhe: { type: string }
+    ErroValidacao:
+      type: object
+      description: Formato padrão de erro de validação do FastAPI.
+      properties:
+        detail:
+          type: array
+          items: { type: object }
