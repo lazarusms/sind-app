@@ -18,9 +18,10 @@ Regras:
 3. Cite em "fontes" o trecho e o artigo (ou item de ata) que sustentam a resposta. O "grifo" é
    uma cópia LITERAL e curta (3 a 12 palavras) do texto do trecho que responde à pergunta.
 4. Se uma ata posterior alterou o artigo, vale a ata mais recente: responda com o valor novo,
-   cite a ata primeiro e o artigo alterado depois, e preencha "alteracao" com a ata
-   ("AGE de DD/MM/AAAA") e o valor anterior em "antes" (ex.: "8h às 12h"). Sem alteração,
-   "alteracao": null.
+   cite a ata primeiro e o artigo alterado depois. Preencha "alteracao" com a ata
+   ("AGE de DD/MM/AAAA") e o valor anterior em "antes" (ex.: "8h às 12h") SOMENTE se o valor que
+   você cita na resposta foi mudado pela ata. Se a parte perguntada continuou igual (ex.: uma
+   proibição que a ata manteve), "alteracao": null.
 5. Nunca repita nomes de pessoas, números de unidade, blocos, telefones ou débitos, mesmo que
    apareçam na pergunta ou nos trechos.
 6. Não invente regras, valores ou horários que não estejam nos trechos.

@@ -44,6 +44,13 @@ Respondidas pelo assistente com base na descrição da feature e na constituiç�
   substituído pela frase do trecho que contém o horário/valor citado na abertura; não havendo,
   pelo trecho inteiro. A fonte não é descartada por causa do grifo.
 
+### Session 2026-12-12 (correção após o gabarito)
+
+- Q: Quando o aviso de alteração deve aparecer? → A: Só quando o valor citado na resposta mudou
+  pela ata. Na 1ª rodada, "Posso fazer obra no domingo?" veio com aviso porque a AGE de 12/03/2025
+  alterou o mesmo § 2º, embora a vedação de domingo não tenha mudado. Itens 1 e 13 do gabarito
+  agora exigem `alteracao` nula.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Pergunta com resposta e fonte (Priority: P1)
@@ -172,6 +179,8 @@ completa (com pausas para respeitar o limite de tokens por minuto).
 - Modelo cita fonte que não está entre os trechos recuperados → a fonte é descartada; sem fontes
   restantes, `sem_resposta`.
 - Dois trechos divergem (regimento × ata) → vale o de data mais recente e `alteracao` é preenchida.
+- A ata alterou o parágrafo, mas a parte perguntada não mudou ("Posso fazer obra no domingo?") →
+  a ata pode ser fonte, mas `alteracao` é nula.
 - Pergunta de regra que contém dado pessoal do próprio morador ("moro no 302 do bloco B, posso...")
   → é respondida, mas o dado não é repetido na resposta nem gravado no log.
 - Trecho recuperado contém nome de pessoa (presidente/secretária da ata) → a resposta não o repete.
@@ -218,8 +227,10 @@ completa (com pausas para respeitar o limite de tokens por minuto).
   menos uma `fonte` com `id`, `documento`, `artigo`, `pagina`, `atualizadoEm`, `trecho` e `grifo`,
   todos vindos dos trechos recuperados (não do texto livre do modelo).
 - **FR-010**: Quando trechos recuperados divergirem sobre a mesma regra, a resposta MUST usar o de
-  data mais recente, citar como primeira fonte o item da ata que traz a redação nova e preencher
-  `alteracao` com `ata` (ex.: "AGE de 12/03/2025") e `antes` (valor anterior).
+  data mais recente e citar como primeira fonte o item da ata que traz a redação nova. `alteracao`
+  (`ata`, ex.: "AGE de 12/03/2025", e `antes`, o valor anterior) MUST ser preenchida **só quando o
+  valor citado na resposta foi de fato alterado pela ata**; se a resposta usa uma parte da regra
+  que a ata manteve (ex.: a vedação aos domingos), `alteracao` fica nula.
 - **FR-011**: Se o modelo não sustentar a resposta com fonte válida, o sistema MUST devolver
   `sem_resposta` com `procurados` (lista de `nome` e `detalhe`: um item por documento com o número
   de artigos e um item agrupando as atas com o intervalo de anos), nunca uma resposta sem fonte.

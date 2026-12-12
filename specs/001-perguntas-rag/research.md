@@ -129,3 +129,14 @@ Fase 0. Cada item: decisão, por quê, alternativas.
   {"dtype": "float32"}})`, configurável por `EMBEDDINGS_DEVICE`.
 - **Rationale**: o torch instalado não tem kernel para a GPU desta máquina ("no kernel image is
   available"); em CPU o modelo carregava em float16 e a ingestão levava 138 s; em float32, 34 s.
+
+## R14. Aviso de alteração só quando o valor citado mudou (correção, Princípio V)
+
+- **Decision**: a ata continua podendo ser `fontes[0]`, mas `alteracao` só é preenchida quando a
+  resposta (abertura + frase) cita algum valor (horário, prazo, número) que aparece na redação
+  nova da ata e não aparece no valor anterior (`antes`). Sem valor alterado na resposta →
+  `alteracao: null`. A regra 4 do prompt diz o mesmo ao modelo.
+- **Rationale**: na 1ª rodada, "obra no domingo" trouxe "alterado pela AGE de 12/03/2025 (antes
+  8h às 12h)", o que confunde: a proibição de domingo é a mesma desde 2024.
+- **Alternatives**: confiar só no modelo (ele já tinha errado esse caso); tabela fixa de partes
+  alteradas (não generaliza).

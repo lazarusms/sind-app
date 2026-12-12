@@ -166,6 +166,19 @@ RE_ALTERA = re.compile(
 RE_ANTES = re.compile(r"que (?:previa|permitia)[^.]*?(\d{1,2}h às \d{1,2}h)")
 
 
+RE_VALORES = re.compile(r"\d+\s*h\b|\d+\s*horas?|\d+\s*dias?|\d+\s*%|R\$\s*[\d.,]+")
+
+
+def _valores(texto: str) -> set[str]:
+    return {v.replace(" ", "").lower() for v in RE_VALORES.findall(texto)}
+
+
+def valor_alterado(resposta: str, texto_ata: str, antes: str) -> bool:
+    """A resposta cita um valor que está na redação nova da ata e não estava no valor anterior?"""
+    citados = _valores(resposta)
+    return bool(citados & (_valores(texto_ata) - _valores(antes)))
+
+
 def _alteracoes(docs: list[Document]) -> list[dict]:
     """Itens de ata entre os trechos recuperados que alteram um artigo de outro documento."""
     achadas = []
@@ -291,10 +304,10 @@ def montar_resultado(saida_bruta: dict | None, docs: list[Document]) -> Resultad
         antes = (saida.alteracao.antes if saida.alteracao and saida.alteracao.antes else "") or alt[
             "antes"
         ]
-        alteracao = Alteracao(
-            ata=POR_ID[ata_doc.metadata["doc_id"]].nome_ata,
-            antes=re.sub(r"^(?:das|de|entre)\s+", "", _norm(antes)),
-        )
+        antes = re.sub(r"^(?:das|de|entre)\s+", "", _norm(antes))
+        # R14: só avisa se o valor citado na resposta é um dos que a ata mudou.
+        if valor_alterado(f"{saida.abertura} {saida.frase}", alt["seg"]["texto"], antes):
+            alteracao = Alteracao(ata=POR_ID[ata_doc.metadata["doc_id"]].nome_ata, antes=antes)
         break
 
     frase = remover_dados_pessoais(saida.frase, docs)

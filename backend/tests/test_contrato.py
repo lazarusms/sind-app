@@ -282,3 +282,23 @@ def test_log_sem_pergunta(cliente, tmp_path):
     )
     log = (tmp_path / "perguntas.jsonl").read_text()
     assert "Fulano" not in log and "piscina" not in log
+
+
+def test_domingo_sem_alteracao(cliente):
+    # R14: a ata mudou o § 2º, mas a vedação de domingo continua igual → sem aviso.
+    saida = {
+        "encontrado": True,
+        "abertura": "Não.",
+        "frase": "Obras com ruído são proibidas aos domingos e feriados.",
+        "fontes": [
+            {"trecho_id": "T1", "artigo": "Item 1", "grifo": "vedados aos domingos e feriados"}
+        ],
+        "alteracao": {"ata": "AGE de 12/03/2025", "antes": "8h às 12h"},
+    }
+    r = (
+        cliente(PorteiroFalso(), MotorFalso([ATA_2503, REG_14], [saida]))
+        .post("/perguntas", json={"pergunta": "Posso fazer obra no domingo?"})
+        .json()["resposta"]
+    )
+    assert r["fontes"][0]["documento"] == "Ata da AGE de 12/03/2025"
+    assert "alteracao" not in r or r["alteracao"] is None
