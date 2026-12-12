@@ -11,8 +11,8 @@ import kotlinx.coroutines.flow.Flow
 
 /**
  * Tudo que o app precisa do backend. Hoje a implementação é [FakeSindRepository]
- * (dados fictícios em memória). Quando a API existir, basta criar um
- * `RemoteSindRepository` que implemente esta interface e trocar no [AppContainer].
+ * (dados fictícios em memória) ou `RemoteSindRepository` (perguntas no backend do Sind,
+ * o resto ainda fictício), escolhido no [AppContainer] por BuildConfig.
  *
  * Endpoints previstos entre parênteses.
  */
@@ -25,8 +25,10 @@ interface SindRepository {
     suspend fun assuntos(): List<Assunto>
 
     /**
-     * (POST /perguntas, resposta em streaming/SSE) Emite os eventos do RAG:
-     * consultando (busca e leitura dos trechos) → respondida ou sem resposta.
+     * (POST /perguntas, contrato em specs/001-perguntas-rag/contracts/perguntas.openapi.yaml)
+     * Emite consultando → respondida, sem resposta ou recusada. Sem SSE: no remoto, o
+     * "consultando" é uma animação local enquanto a resposta não chega. Falhas terminam o
+     * fluxo com exceção (o chat mostra o bloco de erro).
      */
     fun perguntar(texto: String): Flow<EventoPergunta>
 

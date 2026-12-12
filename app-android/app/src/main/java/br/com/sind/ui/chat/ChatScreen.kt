@@ -124,6 +124,7 @@ fun ChatScreen(
                                 onFeedback = { vm.feedback(turno, it) },
                             )
                             is EstadoTurno.SemResposta -> NoAnswerBlock(e) { vm.enviarAoSindico(turno) }
+                            is EstadoTurno.Recusado -> RefusalBlock(e.motivo, e.mensagem)
                             is EstadoTurno.Erro -> ErrorBlock(e.mensagem) { vm.tentarDeNovo(turno) }
                         }
                     }

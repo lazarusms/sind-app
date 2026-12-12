@@ -19,8 +19,20 @@ android {
         versionName = "0.1.0"
     }
 
+    // Feature 002: o app fala com o backend do Sind (POST /perguntas).
+    // `./gradlew :app:installDebug -Psind.fake=true` volta ao FakeSindRepository.
+    val usarFake = (project.findProperty("sind.fake") as String?)?.toBoolean() ?: false
+
     buildTypes {
+        debug {
+            // 10.0.2.2 = o computador que roda o emulador.
+            buildConfigField("String", "SIND_API_URL", "\"http://10.0.2.2:8000\"")
+            buildConfigField("boolean", "USAR_BACKEND", (!usarFake).toString())
+        }
         release {
+            // Sem servidor publicado nesta versão: release usa os dados fictícios.
+            buildConfigField("String", "SIND_API_URL", "\"\"")
+            buildConfigField("boolean", "USAR_BACKEND", "false")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
@@ -34,6 +46,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

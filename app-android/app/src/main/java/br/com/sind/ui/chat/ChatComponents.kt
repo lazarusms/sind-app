@@ -251,6 +251,34 @@ fun NoAnswerBlock(
     }
 }
 
+/** Título curto por motivo de recusa (spec 002 › Clarifications). */
+fun tituloRecusa(motivo: String): String = when (motivo) {
+    "fora_de_escopo" -> "Esse assunto fica fora das regras do condomínio."
+    "dado_de_terceiro" -> "Informações de outros moradores ficam protegidas."
+    "manipulacao" -> "Aqui eu só falo das regras do condomínio."
+    else -> "Não posso responder isso."
+}
+
+/**
+ * Pergunta recusada pelo porteiro do backend (feature 002). Título em Fraunces 20 +
+ * a mensagem do backend; sem botão de enviar ao síndico. Região viva para o leitor de tela.
+ */
+@Composable
+fun RefusalBlock(motivo: String, mensagem: String) {
+    val c = SindTheme.colors
+    val t = SindTheme.type
+    Column(
+        Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Text(tituloRecusa(motivo), style = t.headingStrong, color = c.ink)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(SindIcons.AlertCircle, null, tint = c.secondary, modifier = Modifier.padding(top = 2.dp).size(18.dp))
+            Text(mensagem, style = t.body, color = c.ink)
+        }
+    }
+}
+
 @Composable
 fun ErrorBlock(mensagem: String, onRetry: () -> Unit) {
     val c = SindTheme.colors

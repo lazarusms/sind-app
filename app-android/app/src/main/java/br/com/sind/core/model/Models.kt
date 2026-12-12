@@ -73,6 +73,8 @@ sealed interface EventoPergunta {
     data class Consultando(val documentos: List<DocumentoConsultado>) : EventoPergunta
     data class Respondida(val resposta: Resposta) : EventoPergunta
     data class SemResposta(val procurados: List<LocalProcurado>) : EventoPergunta
+    /** O porteiro do backend recusou a pergunta (fora de escopo, dado de terceiro, manipulação). */
+    data class Recusada(val motivo: String, val mensagem: String) : EventoPergunta
 }
 
 enum class StatusDocumento { Vigente, RevogadoEmParte, Processando }

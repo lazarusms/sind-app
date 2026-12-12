@@ -1,5 +1,6 @@
 package br.com.sind.ui.chat
 
+import android.util.Log
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.snapshotFlow
@@ -29,6 +30,8 @@ sealed interface EstadoTurno {
         val procurados: List<LocalProcurado>,
         val envio: EnvioSindico = EnvioSindico.NaoEnviado,
     ) : EstadoTurno
+    /** Feature 002: o porteiro do backend recusou (motivo do contrato + mensagem fixa). */
+    data class Recusado(val motivo: String, val mensagem: String) : EstadoTurno
     data class Erro(val mensagem: String) : EstadoTurno
 }
 
@@ -93,7 +96,9 @@ class ChatViewModel(private val repo: SindRepository) : ViewModel() {
         _state.update { it.copy(turnos = it.turnos + Turno(id, texto, EstadoTurno.Consultando(emptyList()))) }
         viewModelScope.launch {
             repo.perguntar(texto)
-                .catch { atualizar(id) { EstadoTurno.Erro("Não consegui consultar agora. Verifique a conexão e tente de novo.") } }
+                .catch { e ->
+                    Log.w("Sind", "Falha ao consultar: ${e.javaClass.simpleName}: ${e.message}", e.cause)
+                    atualizar(id) { EstadoTurno.Erro("Não consegui consultar agora. Verifique a conexão e tente de novo.") } }
                 .collect { ev ->
                     atualizar(id) {
                         when (ev) {
@@ -103,6 +108,7 @@ class ChatViewModel(private val repo: SindRepository) : ViewModel() {
                                 if (ev.resposta.fontes.isEmpty()) EstadoTurno.SemResposta(emptyList())
                                 else EstadoTurno.Respondido(ev.resposta)
                             is EventoPergunta.SemResposta -> EstadoTurno.SemResposta(ev.procurados)
+                            is EventoPergunta.Recusada -> EstadoTurno.Recusado(ev.motivo, ev.mensagem)
                         }
                     }
                 }

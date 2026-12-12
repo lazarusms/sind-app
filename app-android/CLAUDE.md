@@ -31,7 +31,8 @@ export JAVA_HOME=~/.local/share/android-studio/jbr
 - Ícones de traço (Lucide). Proibido robô, sparkles ou emoji.
 - Resposta sem nenhuma fonte vira a tela "Sem resposta". A IA nunca responde sem trecho-fonte.
 - Nenhuma chave de API no app. O app só fala com o backend do Sind.
-- O contrato de `/perguntas` está na spec do backend (`specs/001-perguntas-rag/contracts/`). Não copie o contrato para outro lugar.
+- O contrato de `/perguntas` está em `../specs/001-perguntas-rag/contracts/perguntas.openapi.yaml` (fonte única; não copie para outro lugar). O app fala com ele pelo `RemoteSindRepository` (feature `../specs/002-app-conecta-backend/`).
+- Tela ou componente novo: use a skill `sind-design-system` (`../.claude/skills/sind-design-system/SKILL.md`).
 - Toda validação local também vale no servidor; o backend é a autoridade.
 - Toda regra nova de UI ou de negócio entra primeiro na spec. Se a IA errar, corrige-se a spec.
 

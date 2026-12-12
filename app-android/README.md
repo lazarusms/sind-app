@@ -3,8 +3,11 @@
 App do morador (e área do síndico) do **Sind, síndico digital**. Construído a partir da
 *Especificação de Interface v1* (`~/Downloads/Sind-especificacao-de-interface.pdf`).
 
-> **Status:** só a interface. Todos os dados são **fictícios** e vêm do `FakeSindRepository`.
-> Nada é enviado para a internet: o app nem pede a permissão `INTERNET` ainda.
+> **Status (feature 002):** no build **debug**, as perguntas do chat vão ao **backend do Sind**
+> (`POST /perguntas`, RAG da feature 001) em `http://10.0.2.2:8000`. Convite, assuntos,
+> biblioteca, feedback, envio ao síndico e área do síndico continuam **fictícios**
+> (`FakeSindRepository`). O build de release e `-Psind.fake=true` usam só o fictício.
+> Os documentos do condomínio são fictícios (Residencial Jardim das Palmeiras).
 
 ## Stack (versões estáveis verificadas em 10/12/2026)
 
@@ -22,13 +25,32 @@ App do morador (e área do síndico) do **Sind, síndico digital**. Construído 
 A interface é 100% **Jetpack Compose**, sem layouts em XML. O tema não usa as cores padrão do
 Material: os tokens da spec ficam em `core/designsystem`.
 
-## Rodar
+## Rodar com o backend (padrão do debug)
 
-```bash
-export JAVA_HOME=~/.local/share/android-studio/jbr
-./gradlew :app:installDebug        # com um emulador ou aparelho conectado
-./gradlew :app:testDebugUnitTest   # testes unitários (validação + repositório fake)
-```
+1. Suba o backend no mesmo computador do emulador (ver `../backend` e
+   `../specs/001-perguntas-rag/quickstart.md`):
+
+   ```bash
+   cd ../backend && uv run uvicorn app.main:app --port 8000
+   ```
+
+2. Instale o app no emulador:
+
+   ```bash
+   export JAVA_HOME=~/.local/share/android-studio/jbr
+   ./gradlew :app:installDebug
+   ```
+
+3. Na primeira abertura (Android 17+), toque **Permitir** no pedido de acesso a dispositivos/rede
+   local: sem ele o sistema bloqueia a conexão com `10.0.2.2` e toda pergunta dá erro.
+
+Em aparelho físico, troque `SIND_API_URL` em `app/build.gradle.kts` pelo IP do computador na
+rede (e acrescente esse IP em `src/debug/res/xml/network_security_config.xml`).
+
+**Modo fictício** (sem backend): `./gradlew :app:installDebug -Psind.fake=true`.
+
+**Testes**: `./gradlew :app:testDebugUnitTest` (validação, fake, contrato de `/perguntas` e
+erros HTTP). Capturas do teste ponta a ponta em `docs/demo/`.
 
 Ou abra a pasta `app-android` no Android Studio e clique em Run.
 
@@ -36,7 +58,7 @@ Ou abra a pasta `app-android` no Android Studio e clique em Run.
 - `PALM-7K2Q` entra como morador.
 - `PALM-ADM1` entra como síndico e libera a "Área do síndico" nos Ajustes.
 
-**Perguntas que o fake responde**
+**Perguntas que o fake responde** (modo fictício)
 - Obras: furar, barulho, domingo.
 - Churrasqueira e reserva, piscina, mudança.
 - Cachorro e pets, vaga de visitante, horário do lixo.
