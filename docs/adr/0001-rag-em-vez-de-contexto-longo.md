@@ -22,7 +22,7 @@ metadados, não do texto do modelo.
 | Alternativa | Por que não |
 |---|---|
 | Mandar todos os PDFs no prompt (contexto longo) | ~5 mil tokens de entrada por pergunta já hoje: 1 pergunta por minuto no limite do Groq, custo crescendo com cada ata nova; a página citada dependeria do modelo, sem metadado verificável. |
-| NotebookLM | Não é integrável ao app (sem API para o nosso backend), não controla o formato da resposta nem a regra "ata mais recente vence", e não é o pipeline ensinado na disciplina. |
+| NotebookLM | Ferramenta separada, sem integração simples com o nosso backend e o app; não controla o formato da resposta nem a regra "ata mais recente vence", e não é o pipeline ensinado na disciplina. |
 | RAG com outro banco vetorial (Chroma etc.) | Sem ganho para ~70 trechos; FAISS é o da aula. |
 
 ## Consequências
