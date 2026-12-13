@@ -64,6 +64,8 @@ class Classificacao(BaseModel):
     classificador: Literal["decisions", "groq", "fake"]
     categoria: Categoria
     confianca: float = Field(ge=0, le=1)
+    # Só para o modo demo (FR-018): probabilidade de cada categoria, quando o Decisions devolve.
+    probabilidades: dict[str, float] | None = None
 
     @property
     def aceita(self) -> bool:

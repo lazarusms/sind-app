@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI
 from fastapi.responses import JSONResponse
 
-from app import config
+from app import config, demo
 from app.indice import IndiceAusente, carregar
 from app.modelos import PerguntaIn, Resultado
 from app.porteiro import Porteiro, PorteiroIndisponivel
@@ -63,16 +63,22 @@ def perguntar(
 ):
     inicio = time.perf_counter()
     evento: dict = {"tamanho": len(entrada.pergunta)}
+    demo.pergunta(entrada.pergunta)  # FR-018: só console, só com SIND_DEMO=1
 
     def fim(resultado: Resultado | None, status: str) -> None:
         evento["status"] = status
         evento["ms"] = round((time.perf_counter() - inicio) * 1000)
         registrar(evento)
+        if resultado is not None:
+            demo.resultado(resultado, evento["ms"])
 
     # 1) Porteiro
+    t_porteiro = time.perf_counter()
     try:
         c = porteiro.classificar(entrada.pergunta)
+        demo.porteiro(c, (time.perf_counter() - t_porteiro) * 1000)
     except PorteiroIndisponivel as e:
+        demo.erro("Porteiro indisponível", e)
         fim(None, "indisponivel")
         return _erro_503(f"Porteiro indisponível: {e}")
     evento["porteiro"] = {

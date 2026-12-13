@@ -140,3 +140,18 @@ Fase 0. Cada item: decisão, por quê, alternativas.
   8h às 12h)", o que confunde: a proibição de domingo é a mesma desde 2024.
 - **Alternatives**: confiar só no modelo (ele já tinha errado esse caso); tabela fixa de partes
   alteradas (não generaliza).
+
+## R15. Modo demonstração no console (FR-018)
+
+- **Decision**: `app/demo.py` com `rich` (painéis e tabelas coloridos), ativado por
+  `SIND_DEMO=1`. Dados de cada etapa: probabilidades das 4 categorias vêm de
+  `answers["categoria"].probabilities` do Gemini Decisions; similaridade dos trechos vem de
+  `FAISS.similarity_search_with_score` (distância L2 ao quadrado de vetores normalizados →
+  similaridade = 1 − d/2), calculada só no modo demo; tokens vêm de `usage_metadata` do
+  `AIMessage`; o raciocínio vem de `ChatGroq(reasoning_format="parsed")`, que devolve o
+  pensamento do gpt-oss em `additional_kwargs["reasoning_content"]` (testado em 2026-12-13) sem
+  mudar o conteúdo da resposta. Só no modo demo.
+- **Rationale**: o vídeo precisa mostrar que a IA realmente roda (pedido do Mathaus), sem
+  persistir a pergunta (Princípio III) e sem mudar contrato ou gabarito.
+- **Alternatives**: SSE para o app (fora do escopo da 001); log em arquivo com a pergunta
+  (viola FR-015); LangSmith/tracing externo (mais uma conta e dados saindo da máquina).

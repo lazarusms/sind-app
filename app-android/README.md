@@ -34,6 +34,9 @@ Material: os tokens da spec ficam em `core/designsystem`.
    cd ../backend && uv run uvicorn app.main:app --port 8000
    ```
 
+   Para gravar o vídeo mostrando a IA trabalhando, use o modo demonstração:
+   `SIND_DEMO=1 uv run uvicorn app.main:app --port 8000` (painéis só no terminal).
+
 2. Instale o app no emulador:
 
    ```bash

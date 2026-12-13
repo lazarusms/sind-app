@@ -49,7 +49,13 @@ class Porteiro:
         )
         a = r.answers["categoria"]
         return Classificacao(
-            classificador="decisions", categoria=a.choice, confianca=float(a.confidence)
+            classificador="decisions",
+            categoria=a.choice,
+            confianca=float(a.confidence),
+            probabilidades={
+                k: float(v) for k, v in (getattr(a, "probabilities", None) or {}).items()
+            }
+            or None,
         )
 
     # -- Few-shot no Groq --

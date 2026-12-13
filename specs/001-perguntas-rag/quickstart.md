@@ -72,7 +72,17 @@ tail -n 3 logs/perguntas.jsonl
 Esperado: categoria, confiança, documentos recuperados, status e tempo; **nenhum** texto de
 pergunta, nome ou chave (SC-005).
 
-## 6. Trocar o porteiro
+## 6. Modo demonstração (FR-018)
+
+```bash
+SIND_DEMO=1 uv run uvicorn app.main:app --port 8000
+```
+
+Esperado: para cada pergunta, o terminal mostra 5 painéis — pergunta recebida; porteiro (Gemini
+Decisions com a probabilidade das 4 categorias); os 3 trechos do FAISS com similaridade; a geração
+no Groq (tokens, tempo e "IA pensando"); a resposta enviada ao app. Nada disso vai para arquivo.
+
+## 7. Trocar o porteiro
 
 Com `PORTEIRO=groq` no `.env`, repetir o passo 3 com a pergunta do IPTU: deve continuar
 `recusada` / `fora_de_escopo`.

@@ -44,6 +44,12 @@ Respondidas pelo assistente com base na descrição da feature e na constituiç�
   substituído pela frase do trecho que contém o horário/valor citado na abertura; não havendo,
   pelo trecho inteiro. A fonte não é descartada por causa do grifo.
 
+### Session 2026-12-13 (modo demonstração para o vídeo)
+
+- Q: Como mostrar a IA trabalhando no vídeo sem violar o Princípio III? → A: Modo demo opcional
+  (`SIND_DEMO=1`) que imprime as etapas só no console do backend, inclusive o texto da pergunta e
+  o raciocínio do gpt-oss; nada vai para arquivo e o padrão é desligado (FR-018).
+
 ### Session 2026-12-12 (correção após o gabarito)
 
 - Q: Quando o aviso de alteração deve aparecer? → A: Só quando o valor citado na resposta mudou
@@ -259,6 +265,13 @@ completa (com pausas para respeitar o limite de tokens por minuto).
   pausa entre chamadas), comparando status e fonte, não horários por texto exato.
 - **FR-017**: Nenhuma chave de API MUST aparecer no código versionado, no log ou na resposta;
   as chaves vêm só de `backend/.env`.
+- **FR-018** (modo demonstração): Com `SIND_DEMO=1`, o serviço MUST mostrar **só no console**,
+  para cada pergunta, as etapas do caminho: pergunta recebida; porteiro (categoria, probabilidade
+  das 4 categorias, confiança, tempo, seguiu/recusou); recuperação (3 trechos com documento,
+  artigo, página, data, similaridade e início do texto); geração (modelo, tokens de entrada e
+  saída, tempo e, se o provedor devolver, um trecho do raciocínio do modelo); validação (status,
+  fonte, grifo, alteração). Desligado por padrão. O modo demo MUST NOT gravar nada em arquivo nem
+  mudar o contrato ou as respostas; o log persistido continua sem o texto da pergunta (FR-015).
 
 ### Key Entities
 

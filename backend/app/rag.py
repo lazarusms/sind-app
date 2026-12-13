@@ -4,12 +4,13 @@ seguido de um pós-processamento determinístico que garante os Princípios I, I
 
 import logging
 import re
+import time
 import unicodedata
 
 from langchain_core.documents import Document
 from pydantic import ValidationError
 
-from app import config
+from app import config, demo
 from app.documentos import POR_ID, data_br
 from app.indice import artigo_pai, carregar, catalogo_contagens
 from app.modelos import (
@@ -62,8 +63,10 @@ class MotorRAG:
     def _cadeia(self):
         if self._llm_cadeia is None:
             from langchain_core.output_parsers import JsonOutputParser
+            from langchain_core.runnables import RunnablePassthrough
             from langchain_groq import ChatGroq
 
+            extra = {"reasoning_format": "parsed"} if demo.ATIVO else {}  # R15: só no modo demo
             llm = ChatGroq(
                 model=config.GROQ_MODEL,
                 temperature=0.1,
@@ -71,13 +74,19 @@ class MotorRAG:
                 timeout=30,
                 max_retries=1,
                 reasoning_effort="low",
+                **extra,
             )
-            # LCEL: prompt | modelo | parser (como no Colab)
-            self._llm_cadeia = PROMPT_RAG | llm | JsonOutputParser()
+            # LCEL: prompt | modelo | parser (como no Colab); a mensagem crua segue junto
+            # só para o modo demo mostrar tokens e raciocínio.
+            self._llm_cadeia = (
+                PROMPT_RAG | llm | {"saida": JsonOutputParser(), "msg": RunnablePassthrough()}
+            )
         return self._llm_cadeia
 
     def gerar(self, pergunta: str, docs: list[Document]) -> dict:
-        return self._cadeia().invoke({"contexto": formatar_contexto(docs), "pergunta": pergunta})
+        r = self._cadeia().invoke({"contexto": formatar_contexto(docs), "pergunta": pergunta})
+        self.ultima_msg = r["msg"]
+        return r["saida"]
 
 
 # ---------------------------------------------------------------- pós-processamento
@@ -322,9 +331,22 @@ def montar_resultado(saida_bruta: dict | None, docs: list[Document]) -> Resultad
     )
 
 
+def _similaridades(pergunta: str, docs: list[Document]) -> list[tuple[Document, float]]:
+    """Só no modo demo: similaridade de cada trecho recuperado (research R15)."""
+    try:
+        pares = carregar().similarity_search_with_score(pergunta, k=config.K)
+        sim = {d.metadata.get("ordem"): 1 - float(s) / 2 for d, s in pares}
+    except Exception:  # noqa: BLE001 — falso de teste ou índice indisponível
+        sim = {}
+    return [(d, sim.get(d.metadata.get("ordem"), float("nan"))) for d in docs]
+
+
 def responder(motor: MotorRAG, pergunta: str) -> tuple[Resultado, dict]:
     """Recupera, gera (1 nova tentativa em JSON inválido) e monta o resultado."""
+    t0 = time.perf_counter()
     docs = ordenar_por_data(motor.recuperar(pergunta))
+    if demo.ATIVO:
+        demo.recuperacao(_similaridades(pergunta, docs), (time.perf_counter() - t0) * 1000)
     info = {
         "recuperados": [f"{d.metadata['doc_id']}:{d.metadata.get('ref', '')}" for d in docs],
         "tentativas_llm": 0,
@@ -332,8 +354,15 @@ def responder(motor: MotorRAG, pergunta: str) -> tuple[Resultado, dict]:
     saida = None
     for _ in range(2):
         info["tentativas_llm"] += 1
+        t1 = time.perf_counter()
         try:
             saida = motor.gerar(pergunta, docs)
+            demo.geracao(
+                config.GROQ_MODEL,
+                getattr(motor, "ultima_msg", None),
+                (time.perf_counter() - t1) * 1000,
+                info["tentativas_llm"],
+            )
             SaidaLLM.model_validate(saida)
             break
         except Exception as e:
@@ -342,5 +371,6 @@ def responder(motor: MotorRAG, pergunta: str) -> tuple[Resultado, dict]:
             if not isinstance(e, (OutputParserException, ValidationError)):
                 raise
             log.warning("Saída do LLM inválida (%s); tentando de novo", type(e).__name__)
+            demo.erro("JSON inválido, tentando de novo", e)
             saida = None
     return montar_resultado(saida, docs), info
