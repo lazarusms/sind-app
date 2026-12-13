@@ -36,6 +36,8 @@ def segmentar(texto: str, tipo: str, artigo_atual: str | None = None) -> list[di
             m = RE_ITEM.match(linha)
             if m:
                 ref = f"Item {m.group(1)}"
+            elif linha.startswith("Nada mais havendo"):
+                ref = "Encerramento"  # R16: não grudar no último item
         else:
             m = RE_ARTIGO.match(linha)
             if m:
@@ -85,9 +87,8 @@ def embeddings():
         # CPU por padrão: a GPU desta máquina não é suportada pelo torch instalado,
         # e ~80 trechos não precisam dela.
         model_kwargs={"device": config.EMBEDDINGS_DEVICE, "model_kwargs": {"dtype": "float32"}},
-        encode_kwargs={"normalize_embeddings": True},
-        # Sem prefixo de consulta: o teste deu o mesmo placar com e sem (research R2),
-        # então fica igual ao Colab.
+        encode_kwargs={"normalize_embeddings": True, "prompt": config.PREFIXO_TRECHO},
+        query_encode_kwargs={"normalize_embeddings": True, "prompt": config.PREFIXO_CONSULTA},
     )
 
 

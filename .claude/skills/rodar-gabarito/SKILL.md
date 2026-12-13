@@ -5,7 +5,7 @@ description: Use para avaliar o RAG do Sind contra o gabarito (backend/avaliacao
 
 # Rodar o gabarito do Sind
 
-O gabarito tem 12 perguntas com status e fonte esperados (`backend/avaliacao/gabarito.yaml`,
+O gabarito tem 33 perguntas com status e fonte esperados (`backend/avaliacao/gabarito.yaml`,
 tabela em `specs/001-perguntas-rag/data-model.md`). São dois níveis, sempre nesta ordem.
 
 ## 0. Pré-requisitos
@@ -20,8 +20,8 @@ tabela em `specs/001-perguntas-rag/data-model.md`). São dois níveis, sempre ne
 uv run pytest -m recuperacao -q -s
 ```
 
-Mede se a fonte esperada está entre os 3 trechos do FAISS para as 8 perguntas respondíveis.
-Imprime `Placar de recuperação: N/8`. Meta da spec (SC-002): ≥ 7/8; hoje: 8/8.
+Mede se a fonte esperada está entre os 3 trechos do FAISS para as 29 perguntas respondíveis.
+Imprime `Placar de recuperação: N/29`; hoje: 29/29 (era 21/29 antes do R16).
 Cada falha mostra o que era esperado e o que veio (documento, página, artigos).
 
 ## 2. Ponta a ponta (gasta cota do Groq e do Gemini)
@@ -30,11 +30,11 @@ Cada falha mostra o que era esperado e o que veio (documento, página, artigos).
 uv run pytest -m llm -s -q
 ```
 
-Porteiro + RAG + Groq reais, com pausa de 20 s entre perguntas (`PAUSA_GABARITO=30` para
-aumentar se aparecer 429/503). Leva ~5 min. Compara `status`, `motivo`, `fontes[0]`
+Porteiro + RAG + Groq reais, com pausa de 20 s entre perguntas (padrão) (`PAUSA_GABARITO=30` para
+aumentar se aparecer 429/503). Compara `status`, `motivo`, `fontes[0]`
 (documento + artigo) e se há `alteracao` — nunca o texto exato do horário.
-Imprime `Status corretos: N/12; tempo médio X ms` e grava o detalhe em
-`backend/logs/avaliacao.json`. Meta (SC-003): ≥ 11/12.
+Imprime `Status corretos: N/33; tempo médio X ms` e grava o detalhe em
+`backend/logs/avaliacao.json`. Hoje: 33/33 (~9 min com pausa de 15 s).
 
 ## 3. Ler o resultado e decidir onde corrigir
 
@@ -42,7 +42,7 @@ Princípio V da constituição: **o erro vira item do gabarito ou mudança de sp
 
 | Sintoma | Nível | Onde mexer primeiro |
 |---|---|---|
-| Fonte esperada fora dos 3 trechos | recuperação | PDF/fonte (skill `documento-condominio`), depois blocos/separadores em `ingest.py`; só então embedding (alternativa registrada: `intfloat/multilingual-e5-base` com `query:`/`passage:`) |
+| Fonte esperada fora dos 3 trechos | recuperação | PDF/fonte (skill `documento-condominio`), depois blocos/separadores em `ingest.py`; só então embedding (já trocado para `multilingual-e5-base` no R16) |
 | Recuperou certo, mas `sem_resposta` | llm | regras/exemplos em `app/prompts.py` |
 | `respondida` com fonte errada | llm | regra 3/4 do prompt; conferir `segmentos` do trecho |
 | Faltou `alteracao` | llm | texto da ata ("que previa/permitia … das Xh às Yh") e `RE_ALTERA` em `app/rag.py` |

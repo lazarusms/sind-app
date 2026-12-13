@@ -155,3 +155,29 @@ Fase 0. Cada item: decisão, por quê, alternativas.
   persistir a pergunta (Princípio III) e sem mudar contrato ou gabarito.
 - **Alternatives**: SSE para o app (fora do escopo da 001); log em arquivo com a pergunta
   (viola FR-015); LangSmith/tracing externo (mais uma conta e dados saindo da máquina).
+
+## R16. Perguntas livres: encerramento separado, cabeçalho no trecho e embeddings multilíngues
+
+Achado: o Mathaus leu as atas e perguntou com as próprias palavras ("manutenção dos elevadores",
+"convidados na piscina"); deu "Não encontrei". Princípio V: viraram itens do gabarito (14–21) junto
+com 12 perguntas naturais sobre artigos (22–33). Recuperação antes: **21/29**.
+
+Experimento (mesmo índice, 29 perguntas respondíveis, % = fonte certa entre os k trechos):
+
+| embeddings | encerramento separado | cabeçalho do documento no trecho | k=3 | k=4 | k=5 |
+|---|---|---|---|---|---|
+| mxbai-embed-large-v1 (aula) | não | não | 21 | 21 | 23 |
+| mxbai | sim | não | 24 | 24 | 24 |
+| mxbai + prompt de consulta | sim | sim | 25 | 25 | 25 |
+| **multilingual-e5-base** (`query:`/`passage:`) | não | não | 27 | 28 | 28 |
+| **multilingual-e5-base** | sim | sim | **29** | **29** | **29** |
+
+- **Decision**: `intfloat/multilingual-e5-base` com prefixos `query: ` na pergunta e `passage: `
+  no trecho; encerramento da ata em trecho próprio; cada trecho indexado começa com
+  "documento (tipo, data) · artigo"; **k continua 3** (aumentar k não ajudou o e5 e só aumentaria
+  tokens no Groq, que tem limite de 8 mil/min). Porteiro: critérios ajustados (FR-003a).
+- **Rationale**: o mxbai foi treinado sobretudo em inglês; as perguntas e os documentos são em
+  português. O e5 multilíngue é menor (~1,1 GB contra ~1,3 GB) e acertou todas. O cabeçalho
+  ajuda perguntas que citam "assembleia", "ata" ou "regimento".
+- **Alternatives**: k=5 com mxbai (25/29, mais tokens); `multilingual-e5-large` (não foi preciso).
+- **Consequência**: a constituição foi emendada (v1.1.0) porque ela fixava o mxbai.

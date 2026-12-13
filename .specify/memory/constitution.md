@@ -62,7 +62,8 @@ Justificativa: sem teste não há como saber se a troca de modelo, prompt ou chu
   `specs/000-app-android/spec.md`); hoje usa `FakeSindRepository`, a ser trocado pela API.
 - **Backend**: Python com FastAPI e LangChain.
 - **RAG** (como no Colab da aula): `PyPDFLoader`; `RecursiveCharacterTextSplitter` com
-  `chunk_size=1000` e `chunk_overlap=200`; embeddings Hugging Face `mxbai-embed-large-v1`;
+  `chunk_size=1000` e `chunk_overlap=200`; embeddings Hugging Face `intfloat/multilingual-e5-base` (prefixos `query:`/`passage:`; trocado do
+  `mxbai-embed-large-v1` da aula em 2026-12-13 por evidência do gabarito, research R16);
   índice FAISS; recuperação com `k=3`; geração com `ChatGroq` (gpt-oss) encadeado em LCEL.
 - **Porteiro**: Gemini Decisions (`gemini-decision-1`) decide, antes do RAG, se a pergunta é
   sobre regras do condomínio, se deve ir ao síndico ou se deve ser recusada.
@@ -86,4 +87,4 @@ redefinir um princípio, MINOR para adicionar princípio ou seção, PATCH para 
 (`/speckit-plan`) e análises (`/speckit-analyze`) MUST verificar a conformidade com os princípios;
 qualquer exceção precisa ser justificada por escrito na spec da feature.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-12 | **Last Amended**: 2026-12-12
+**Version**: 1.1.0 | **Ratified**: 2026-12-12 | **Last Amended**: 2026-12-13

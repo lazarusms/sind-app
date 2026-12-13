@@ -9,7 +9,7 @@
 Um serviço FastAPI local expõe `POST /perguntas`. A pergunta passa por três etapas:
 validação (Pydantic, 5–300 caracteres), porteiro (Gemini Decisions `gemini-decision-1`, com
 alternativa few-shot no ChatGroq) e RAG no formato do Colab da aula (PyPDFLoader →
-RecursiveCharacterTextSplitter 1000/200 → embeddings `mxbai-embed-large-v1` → FAISS, k=3 →
+RecursiveCharacterTextSplitter 1000/200 → embeddings `multilingual-e5-base` (era mxbai; R16) → FAISS, k=3 →
 ChatPromptTemplate com persona, regras e 2 exemplos → ChatGroq `openai/gpt-oss-120b` →
 JsonOutputParser → Pydantic). Um pós-processamento determinístico garante que as fontes venham dos
 metadados dos trechos recuperados (nunca do texto livre do modelo), aplica a precedência da regra

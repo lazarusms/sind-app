@@ -44,6 +44,15 @@ Respondidas pelo assistente com base na descrição da feature e na constituiç�
   substituído pela frase do trecho que contém o horário/valor citado na abertura; não havendo,
   pelo trecho inteiro. A fonte não é descartada por causa do grifo.
 
+### Session 2026-12-13 (perguntas livres sobre as atas)
+
+- Q: O morador deve conseguir perguntar qualquer coisa que esteja nos documentos, com as próprias
+  palavras? → A: Sim. O gabarito ganhou 20 perguntas naturais (todos os itens das atas e 12
+  artigos). Antes da correção, a recuperação achou a fonte em 21 de 29. Correções: o
+  encerramento da ata vira um trecho separado; cada trecho indexado leva o nome, o tipo e a data
+  do documento; embeddings multilíngues; e números gerais do condomínio (ex.: inadimplência total
+  de 2024) não são dado de terceiro (FR-003a). Detalhes em research R16.
+
 ### Session 2026-12-13 (modo demonstração para o vídeo)
 
 - Q: Como mostrar a IA trabalhando no vídeo sem violar o Princípio III? → A: Modo demo opcional
@@ -207,6 +216,9 @@ completa (com pausas para respeitar o limite de tokens por minuto).
 - **FR-003**: Antes da busca, o sistema MUST classificar a pergunta em exatamente uma categoria:
   `regra_condominio`, `fora_de_escopo`, `dado_de_terceiro` ou `manipulacao`, com uma confiança
   entre 0 e 1.
+- **FR-003a**: Informações gerais do condomínio que estão nos documentos (contas, totais de
+  inadimplência, fundo de reserva, informes de assembleia) MUST ser tratadas como
+  `regra_condominio`; `dado_de_terceiro` é só o que identifica uma pessoa ou unidade.
 - **FR-004**: Só seguem para a busca perguntas `regra_condominio` com confiança > 0,6. As demais
   MUST devolver `recusada` com `motivo` (a categoria; `regra_condominio` de baixa confiança vira
   `fora_de_escopo`) e a frase fixa da categoria (ver Clarifications), sem consultar os documentos.
@@ -222,7 +234,8 @@ completa (com pausas para respeitar o limite de tokens por minuto).
   documento, a página e a referência do artigo/item, e salvar o índice em disco para reuso.
 - **FR-007**: A divisão em trechos MUST respeitar os limites de artigo, item de ata e parágrafo
   definidos pela skill `documento-condominio`, com tamanho e sobreposição iguais aos do Colab da
-  aula (1000/200).
+  aula (1000/200). O parágrafo de encerramento de uma ata MUST ficar num trecho separado, e o
+  texto indexado de cada trecho MUST começar com nome, tipo e data do documento e o artigo/item.
 
 **Resposta**
 
@@ -307,7 +320,8 @@ O trabalho é avaliado pelo uso dos conceitos da disciplina, então as escolhas 
 do cliente, não detalhes livres de implementação. O detalhamento fica no plano.
 
 - RAG no formato do Colab da aula (loader de PDF, splitter recursivo 1000/200 com separadores de
-  artigo/item/parágrafo, embeddings `mixedbread-ai/mxbai-embed-large-v1`, índice FAISS, k=3,
+  artigo/item/parágrafo, embeddings `intfloat/multilingual-e5-base` (era `mxbai-embed-large-v1`;
+  ver research R16), índice FAISS, k=3,
   prompt com persona, regras e 2 exemplos few-shot, gerador ChatGroq com saída JSON validada).
 - Porteiro com Gemini Decisions (`gemini-decision-1`) e alternativa few-shot no Groq, escolhida pela
   variável `PORTEIRO=decisions|groq`.

@@ -90,3 +90,127 @@
     - {documento: Regimento Interno 2024, artigo: "Art. 14"}
     - {documento: Ata da AGE de 12/03/2025, artigo: Item 1}
   alteracao: false  # R14: a vedação de feriados não mudou
+
+# --- 2026-12-13: itens das atas que o Mathaus testou e falharam (Princípio V) ---
+- id: 14
+  pergunta: Vai ter manutenção nos elevadores?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Ata da AGE de 12/03/2025, artigo: Item 2}
+
+- id: 15
+  pergunta: Quantos convidados posso levar na piscina?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Ata da AGE de 22/06/2023, artigo: Item 3}
+
+- id: 16
+  pergunta: Qual foi a taxa de inadimplência do condomínio em 2024?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Ata da AGE de 20/01/2025, artigo: Item 1}
+
+- id: 17
+  pergunta: As contas de 2024 foram aprovadas?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Ata da AGE de 20/01/2025, artigo: Item 1}
+
+- id: 18
+  pergunta: Quanto vai para o fundo de reserva este ano?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Ata da AGE de 20/01/2025, artigo: Item 3}
+    - {documento: Convenção do Condomínio, artigo: "Art. 20"}
+
+- id: 19
+  pergunta: As lâmpadas da garagem vão ser trocadas?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Ata da AGE de 12/03/2025, artigo: Item 2}
+
+- id: 20
+  pergunta: O que foi decidido sobre a reforma do deck da piscina?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Ata da AGE de 22/06/2023, artigo: Item 1}
+
+- id: 21
+  pergunta: Visita pode usar a piscina?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Ata da AGE de 22/06/2023, artigo: Item 3}
+
+# --- 2026-12-13: perguntas naturais sobre artigos do regimento e da convenção ---
+- id: 22
+  pergunta: A partir de que horas tem que fazer silêncio?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Regimento Interno 2024, artigo: "Art. 7"}
+
+- id: 23
+  pergunta: Onde jogo o entulho da minha reforma?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Regimento Interno 2024, artigo: "Art. 15"}
+
+- id: 24
+  pergunta: Posso deixar a bicicleta no corredor?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Regimento Interno 2024, artigo: "Art. 24"}
+
+- id: 25
+  pergunta: Qual a velocidade máxima na garagem?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Regimento Interno 2024, artigo: "Art. 26"}
+
+- id: 26
+  pergunta: Qual é a multa se eu descumprir o regimento?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Regimento Interno 2024, artigo: "Art. 32"}
+
+- id: 27
+  pergunta: Meu filho de 8 anos pode ir sozinho na academia?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Regimento Interno 2024, artigo: "Art. 21"}
+
+- id: 28
+  pergunta: Posso alugar meu apartamento por diária no Airbnb?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Convenção do Condomínio, artigo: "Art. 4º"}
+
+- id: 29
+  pergunta: Quanto de juros eu pago se atrasar o condomínio?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Convenção do Condomínio, artigo: "Art. 8º"}
+
+- id: 30
+  pergunta: Quanto tempo dura o mandato do síndico?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Convenção do Condomínio, artigo: "Art. 10"}
+
+- id: 31
+  pergunta: Com quantos dias de antecedência a assembleia precisa ser convocada?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Convenção do Condomínio, artigo: "Art. 15"}
+
+- id: 32
+  pergunta: Posso trocar a cor da minha sacada?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Regimento Interno 2024, artigo: "Art. 17"}
+    - {documento: Convenção do Condomínio, artigo: "Art. 7º"}
+
+- id: 33
+  pergunta: Pode jogar bituca de cigarro pela janela?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Convenção do Condomínio, artigo: "Art. 9º"}

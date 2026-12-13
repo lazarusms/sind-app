@@ -90,7 +90,7 @@ def recuperacao(docs_scores, ms: float) -> None:
     _console.print(
         Panel(
             t,
-            title=f"3 · Busca semântica · FAISS k=3 · mxbai-embed-large-v1 · {_ms(ms)} · mais recente primeiro",
+            title=f"3 · Busca semântica · FAISS k=3 · multilingual-e5-base · {_ms(ms)} · mais recente primeiro",
             title_align="left",
             border_style="magenta",
         )

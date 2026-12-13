@@ -14,10 +14,11 @@ CATALOGO_JSON = INDICE / "catalogo.json"
 LOGS = BACKEND / "logs"
 LOG_PERGUNTAS = LOGS / "perguntas.jsonl"
 
-EMBEDDINGS_MODELO = "mixedbread-ai/mxbai-embed-large-v1"
-# Prompt de consulta do mxbai: testado e não usado (research R2).
+# Multilíngue (research R16); era o mixedbread-ai/mxbai-embed-large-v1 da aula.
+EMBEDDINGS_MODELO = "intfloat/multilingual-e5-base"
+PREFIXO_CONSULTA = "query: "
+PREFIXO_TRECHO = "passage: "
 EMBEDDINGS_DEVICE = os.getenv("EMBEDDINGS_DEVICE") or "cpu"
-EMBEDDINGS_PROMPT_CONSULTA = "Represent this sentence for searching relevant passages: "
 
 CHUNK_SIZE = 1000
 CHUNK_OVERLAP = 200

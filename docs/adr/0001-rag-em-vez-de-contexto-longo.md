@@ -12,7 +12,8 @@ O gerador é o ChatGroq no plano gratuito, limitado a **~8 mil tokens por minuto
 ## Decisão
 
 Usar **RAG igual ao Colab da aula**: `PyPDFLoader` → `RecursiveCharacterTextSplitter`
-(1000/200, separadores de artigo/item/parágrafo) → embeddings `mxbai-embed-large-v1` → FAISS →
+(1000/200, separadores de artigo/item/parágrafo) → embeddings `multilingual-e5-base` (o
+`mxbai-embed-large-v1` da aula foi trocado em 2026-12-13, research R16) → FAISS →
 3 trechos por pergunta → `ChatPromptTemplate` | `ChatGroq` | `JsonOutputParser`. Cada trecho
 carrega documento, artigo, página e data nos metadados, e a fonte da resposta sai desses
 metadados, não do texto do modelo.

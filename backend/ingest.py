@@ -60,9 +60,16 @@ def main() -> None:
                             artigo_atual = artigo_pai(r)
                         if r.startswith(("Art.", "Item")):
                             refs_doc.add(artigo_pai(r))
+                    # R16: o texto indexado começa com documento, tipo, data e artigo/item.
+                    chave = (
+                        artigo_pai(refs[0])
+                        if refs and refs[0].startswith("Art.")
+                        else (refs[0] if refs else "")
+                    )
+                    cabecalho = f"{info.documento} ({info.tipo}, {info.data_br}) · {chave}"
                     trechos.append(
                         Document(
-                            page_content=parte,
+                            page_content=f"{cabecalho}\n{parte}",
                             metadata={
                                 **base,
                                 "ordem": len(trechos),
