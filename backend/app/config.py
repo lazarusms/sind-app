@@ -11,6 +11,7 @@ load_dotenv(BACKEND / ".env")
 DADOS = BACKEND / "dados"
 INDICE = BACKEND / "faiss_index"
 CATALOGO_JSON = INDICE / "catalogo.json"
+DOCUMENTOS_JSON = INDICE / "documentos.json"  # feature 003
 LOGS = BACKEND / "logs"
 LOG_PERGUNTAS = LOGS / "perguntas.jsonl"
 

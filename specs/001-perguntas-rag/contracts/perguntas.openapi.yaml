@@ -71,6 +71,7 @@ paths:
                           atualizadoEm: "22/06/2023"
                           trecho: "Item 2. A piscina funcionará diariamente das 8h às 22h, sendo obrigatório o acompanhamento de responsável para menores de 12 anos."
                           grifo: "das 8h às 22h"
+                          documentoId: age-2306
                       alteracao: null
                 sem_resposta:
                   summary: Nada nos documentos sustenta a resposta (Princípio I)
@@ -115,6 +116,42 @@ paths:
               examples:
                 sem_indice:
                   value: { erro: indisponivel, detalhe: "Índice não encontrado. Rode: uv run python ingest.py" }
+  /documentos/{id}:
+    get:
+      summary: Texto completo de um documento, em blocos com a página (feature 003)
+      operationId: documento
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, enum: [conv, reg, age-2306, age-2501, age-2503] }
+      responses:
+        '200':
+          description: Documento em blocos (artigo, parágrafo, item, preâmbulo, abertura, encerramento), na ordem.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentoCompleto'
+              examples:
+                regimento:
+                  value:
+                    id: reg
+                    documento: "Regimento Interno 2024"
+                    tipo: regimento
+                    data: "10/02/2024"
+                    blocos:
+                      - { ref: "Art. 14", pagina: 7, texto: "Art. 14. Das obras e reformas. Obras e serviços que produzam ruído nas unidades são permitidos em dias úteis, das 8h às 18h." }
+                      - { ref: "Art. 14, § 2º", pagina: 7, texto: "§ 2º Aos sábados, obras e serviços que produzam ruído são permitidos das 8h às 12h, vedados aos domingos e feriados." }
+        '404':
+          description: Documento desconhecido.
+          content:
+            application/json:
+              schema: { type: object, properties: { erro: { const: nao_encontrado } } }
+        '503':
+          description: Índice/documentos não gerados.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
   /saude:
     get:
       summary: Verifica se o serviço está de pé e se o índice foi carregado
@@ -204,6 +241,10 @@ components:
         atualizadoEm: { type: string, pattern: '^\d{2}/\d{2}/\d{4}$' }
         trecho: { type: string }
         grifo: { type: string, description: Substring literal de trecho. }
+        documentoId:
+          type: string
+          description: Feature 003 — id do documento (GET /documentos/{id}); opcional para clientes antigos.
+          examples: [age-2503]
     Alteracao:
       type: object
       required: [ata, antes]
@@ -216,6 +257,24 @@ components:
       properties:
         nome: { type: string }
         detalhe: { type: string }
+    BlocoDocumento:
+      type: object
+      required: [ref, pagina, texto]
+      properties:
+        ref: { type: string, examples: ["Art. 9º, § 3º", "Item 2", "Preâmbulo"] }
+        pagina: { type: integer, minimum: 1 }
+        texto: { type: string }
+    DocumentoCompleto:
+      type: object
+      required: [id, documento, tipo, data, blocos]
+      properties:
+        id: { type: string }
+        documento: { type: string }
+        tipo: { type: string, enum: [convencao, regimento, ata] }
+        data: { type: string, pattern: '^\d{2}/\d{2}/\d{4}$' }
+        blocos:
+          type: array
+          items: { $ref: '#/components/schemas/BlocoDocumento' }
     Erro:
       type: object
       required: [erro]

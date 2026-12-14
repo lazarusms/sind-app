@@ -38,6 +38,21 @@ data class Fonte(
     val trecho: String,
     /** Parte do [trecho] que responde à pergunta (recebe o grifo). */
     val grifo: String,
+    /** Feature 003: id do documento no backend (vazio no modo fictício). */
+    val documentoId: String = "",
+)
+
+/** Feature 003: um bloco do documento completo (artigo, parágrafo, item…) com a página. */
+data class BlocoDocumento(val ref: String, val pagina: Int, val texto: String)
+
+/** Feature 003: o documento inteiro, para ler no app a partir da fonte citada. */
+data class DocumentoCompleto(
+    val id: String,
+    val documento: String,
+    val tipo: String,
+    /** DD/MM/AAAA */
+    val data: String,
+    val blocos: List<BlocoDocumento>,
 )
 
 /** Quando uma ata posterior mudou o artigo citado. */

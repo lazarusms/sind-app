@@ -88,4 +88,25 @@ class RemoteSindRepositoryTest {
         assertNotNull(r.artigo("reg-14-2")) // id do FakeSindRepository continua funcionando
         assertEquals(null, r.artigo("id-que-nao-existe"))
     }
+
+    @Test fun `documentoCompleto faz GET, 404 vira null e 503 vira erro`() = runTest {
+        val ok = object : TransporteHttp {
+            override fun postJson(url: String, corpo: String) = RespostaHttp(500, "")
+            override fun get(url: String) = when {
+                url.endsWith("/documentos/reg") -> RespostaHttp(200,
+                    """{"id":"reg","documento":"Regimento Interno 2024","tipo":"regimento","data":"10/02/2024","blocos":[]}""")
+                url.endsWith("/documentos/xyz") -> RespostaHttp(404, """{"erro":"nao_encontrado"}""")
+                else -> RespostaHttp(503, "")
+            }
+        }
+        val r = repo(ok, testScheduler)
+        assertEquals("Regimento Interno 2024", r.documentoCompleto("reg")!!.documento)
+        assertEquals(null, r.documentoCompleto("xyz"))
+        assertEquals(null, r.documentoCompleto(""))
+        try {
+            r.documentoCompleto("conv"); fail("503 deveria falhar")
+        } catch (e: SindApiException) {
+            assertEquals(503, e.httpStatus)
+        }
+    }
 }

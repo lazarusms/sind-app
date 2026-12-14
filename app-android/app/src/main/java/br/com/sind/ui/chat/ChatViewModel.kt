@@ -115,6 +115,9 @@ class ChatViewModel(private val repo: SindRepository) : ViewModel() {
         }
     }
 
+    /** Feature 003: limpa a conversa e volta à saudação, assuntos e sugestões. */
+    fun voltarAoInicio() = _state.update { it.copy(turnos = emptyList(), erroEntrada = null) }
+
     fun tentarDeNovo(turno: Turno) {
         _state.update { s -> s.copy(turnos = s.turnos.filterNot { it.id == turno.id }) }
         perguntar(turno.pergunta)

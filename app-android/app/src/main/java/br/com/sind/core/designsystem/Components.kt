@@ -100,6 +100,7 @@ fun SindTopBar(
     onBack: (() -> Unit)? = null,
     onDocuments: (() -> Unit)? = null,
     onMenu: (() -> Unit)? = null,
+    backDescription: String = "Voltar",
 ) {
     val c = SindTheme.colors
     Column(modifier.fillMaxWidth().background(c.paper)) {
@@ -111,8 +112,12 @@ fun SindTopBar(
                 .heightIn(min = SindSpace.touch),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (onBack != null) {
-                IconButton44(SindIcons.ChevronLeft, "Voltar", onBack)
+            if (onBack != null && title == null) {
+                // Feature 003: voltar + logo (conversa com perguntas).
+                IconButton44(SindIcons.ChevronLeft, backDescription, onBack)
+                SindLogo(SindTheme.type.logoBar, Modifier.padding(start = 4.dp).weight(1f))
+            } else if (onBack != null) {
+                IconButton44(SindIcons.ChevronLeft, backDescription, onBack)
                 Text(
                     title.orEmpty(), style = SindTheme.type.heading, color = c.ink,
                     modifier = Modifier.weight(1f).semantics { heading() },

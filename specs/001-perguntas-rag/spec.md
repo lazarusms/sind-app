@@ -44,6 +44,15 @@ Respondidas pelo assistente com base na descrição da feature e na constituiç�
   substituído pela frase do trecho que contém o horário/valor citado na abertura; não havendo,
   pelo trecho inteiro. A fonte não é descartada por causa do grifo.
 
+### Session 2026-12-13 (2ª rodada do Mathaus: informes e "bloco B")
+
+- Q: Um informe de assembleia (ex.: manutenção dos elevadores, sem deliberação) é resposta? →
+  A: Sim. O Sind responde sobre o que os documentos dizem — regras, decisões, informes e números
+  gerais —, não só sobre regras. O modelo dizia "não é regra" e devolvia `sem_resposta`.
+- Q: "bloco B" é dado pessoal? → A: Não. Bloco sozinho é parte do prédio; o filtro de privacidade
+  remove unidade (apto/apartamento/unidade + número), telefone e nomes das atas. Antes, "do bloco B"
+  era cortado e a frase ficava "nos elevadores do." (FR-012).
+
 ### Session 2026-12-13 (perguntas livres sobre as atas)
 
 - Q: O morador deve conseguir perguntar qualquer coisa que esteja nos documentos, com as próprias
@@ -257,7 +266,10 @@ completa (com pausas para respeitar o limite de tokens por minuto).
   texto, o sistema o substitui pela frase do trecho que contém o valor citado ou, na falta dela,
   pelo trecho inteiro.
 - **FR-012**: Nenhuma resposta MUST conter nome, unidade, telefone, débito ou outro dado pessoal
-  de morador ou de pessoa citada nas atas.
+  de morador ou de pessoa citada nas atas. "Bloco X" sozinho não é dado pessoal; "bloco X apto N"
+  é unidade.
+- **FR-012b**: O Sind MUST responder com o que os documentos dizem — regras, decisões, informes e
+  números gerais —, não só com regras.
 
 **Contrato**
 

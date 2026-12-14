@@ -31,10 +31,12 @@ def main() -> None:
 
     trechos: list[Document] = []
     contagens: dict[str, dict] = {}
+    documentos: dict[str, dict] = {}  # feature 003: texto completo por documento
     for info in CATALOGO:
         paginas = PyPDFLoader(str(config.DADOS / info.arquivo)).load()
         artigo_atual: str | None = None
         refs_doc: set[str] = set()
+        blocos_doc: list[dict] = []
         n_trechos = 0
         for pagina in paginas:
             texto = limpar_pagina(pagina.page_content)
@@ -55,6 +57,10 @@ def main() -> None:
                 for parte in splitter.split_text(bloco):
                     segmentos = segmentar(parte, info.tipo, artigo_atual)
                     refs = [s["ref"] for s in segmentos]
+                    blocos_doc.extend(
+                        {"ref": s["ref"], "pagina": base["pagina"], "texto": s["texto"]}
+                        for s in segmentos
+                    )
                     for r in refs:
                         if r.startswith("Art."):
                             artigo_atual = artigo_pai(r)
@@ -80,6 +86,13 @@ def main() -> None:
                         )
                     )
                     n_trechos += 1
+        documentos[info.id] = {
+            "id": info.id,
+            "documento": info.documento,
+            "tipo": info.tipo,
+            "data": info.data_br,
+            "blocos": blocos_doc,
+        }
         contagens[info.id] = {
             "documento": info.documento,
             "tipo": info.tipo,
@@ -108,6 +121,9 @@ def main() -> None:
     if config.INDICE.exists():
         shutil.rmtree(config.INDICE)
     indice.save_local(str(config.INDICE))
+    config.DOCUMENTOS_JSON.write_text(
+        json.dumps(documentos, ensure_ascii=False, indent=1), encoding="utf-8"
+    )
     config.CATALOGO_JSON.write_text(
         json.dumps(contagens, ensure_ascii=False, indent=2), encoding="utf-8"
     )

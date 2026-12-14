@@ -214,3 +214,16 @@
   status: respondida
   fontes_aceitas:
     - {documento: Convenção do Condomínio, artigo: "Art. 9º"}
+
+# --- 2026-12-13 (2ª rodada): frases exatas do Mathaus no emulador ---
+- id: 34
+  pergunta: Me informe sobre a manutencao dos elevadores do bloco B
+  status: respondida
+  fontes_aceitas:
+    - {documento: Ata da AGE de 12/03/2025, artigo: Item 2}
+
+- id: 35
+  pergunta: Vai ter manutencao nos elevadores?
+  status: respondida
+  fontes_aceitas:
+    - {documento: Ata da AGE de 12/03/2025, artigo: Item 2}

@@ -50,6 +50,10 @@ Material: os tokens da spec ficam em `core/designsystem`.
 Em aparelho físico, troque `SIND_API_URL` em `app/build.gradle.kts` pelo IP do computador na
 rede (e acrescente esse IP em `src/debug/res/xml/network_security_config.xml`).
 
+**Feature 003**: "Ver no documento" abre o documento inteiro (convenção, regimento ou ata) já
+rolado no artigo citado, marcado como "Trecho citado" com o grifo; com perguntas na conversa, o
+botão de voltar no topo (ou o voltar do Android) volta ao início com as sugestões.
+
 **Modo fictício** (sem backend): `./gradlew :app:installDebug -Psind.fake=true`.
 
 **Testes**: `./gradlew :app:testDebugUnitTest` (validação, fake, contrato de `/perguntas` e

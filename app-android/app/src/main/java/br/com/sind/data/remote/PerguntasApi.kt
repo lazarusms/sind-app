@@ -1,6 +1,8 @@
 package br.com.sind.data.remote
 
 import br.com.sind.core.model.Alteracao
+import br.com.sind.core.model.BlocoDocumento
+import br.com.sind.core.model.DocumentoCompleto
 import br.com.sind.core.model.EventoPergunta
 import br.com.sind.core.model.Fonte
 import br.com.sind.core.model.LocalProcurado
@@ -47,6 +49,19 @@ data class FonteDto(
     val atualizadoEm: String,
     val trecho: String,
     val grifo: String,
+    val documentoId: String = "",
+)
+
+@Serializable
+data class BlocoDocumentoDto(val ref: String, val pagina: Int, val texto: String)
+
+@Serializable
+data class DocumentoCompletoDto(
+    val id: String,
+    val documento: String,
+    val tipo: String,
+    val data: String,
+    val blocos: List<BlocoDocumentoDto> = emptyList(),
 )
 
 @Serializable
@@ -104,8 +119,23 @@ object PerguntasApi {
 
     private fun FonteDto.paraDominio() = Fonte(
         id = id, documento = documento, artigo = artigo, pagina = pagina,
-        atualizadoEm = atualizadoEm, trecho = trecho, grifo = grifo,
+        atualizadoEm = atualizadoEm, trecho = trecho, grifo = grifo, documentoId = documentoId,
     )
+
+    /** Feature 003: JSON de GET /documentos/{id} → domínio. */
+    fun decodificarDocumento(texto: String): DocumentoCompleto {
+        val dto = try {
+            json.decodeFromString(DocumentoCompletoDto.serializer(), texto)
+        } catch (e: SerializationException) {
+            throw SindApiException("Documento fora do contrato", cause = e)
+        } catch (e: IllegalArgumentException) {
+            throw SindApiException("Documento fora do contrato", cause = e)
+        }
+        return DocumentoCompleto(
+            id = dto.id, documento = dto.documento, tipo = dto.tipo, data = dto.data,
+            blocos = dto.blocos.map { BlocoDocumento(it.ref, it.pagina, it.texto) },
+        )
+    }
 }
 
 /** Resposta HTTP crua (código + corpo). */
@@ -115,6 +145,9 @@ data class RespostaHttp(val codigo: Int, val corpo: String)
 fun interface TransporteHttp {
     /** Faz o POST e devolve código + corpo; lança IOException em falha de rede/tempo. */
     fun postJson(url: String, corpo: String): RespostaHttp
+
+    /** Feature 003: GET; por padrão não suportado (transportes de teste antigos). */
+    fun get(url: String): RespostaHttp = throw java.io.IOException("GET não suportado")
 }
 
 class HttpUrlConnectionTransporte(
@@ -131,6 +164,22 @@ class HttpUrlConnectionTransporte(
             conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
             conn.setRequestProperty("Accept", "application/json")
             conn.outputStream.use { it.write(corpo.toByteArray(Charsets.UTF_8)) }
+            val codigo = conn.responseCode
+            val stream = if (codigo in 200..299) conn.inputStream else conn.errorStream
+            val texto = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            return RespostaHttp(codigo, texto)
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    override fun get(url: String): RespostaHttp {
+        val conn = URL(url).openConnection() as HttpURLConnection
+        try {
+            conn.requestMethod = "GET"
+            conn.connectTimeout = conectarMs
+            conn.readTimeout = lerMs
+            conn.setRequestProperty("Accept", "application/json")
             val codigo = conn.responseCode
             val stream = if (codigo in 200..299) conn.inputStream else conn.errorStream
             val texto = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()

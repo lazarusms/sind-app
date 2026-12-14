@@ -164,6 +164,7 @@ def _fonte(doc: Document, seg: dict, grifo: str, abertura: str) -> Fonte:
         atualizadoEm=data_br(m["data"]),
         trecho=trecho,
         grifo=corrigir_grifo(trecho, grifo, abertura),
+        documentoId=m["doc_id"],
     )
 
 
@@ -214,8 +215,11 @@ def _alteracoes(docs: list[Document]) -> list[dict]:
 # --- Princípio III: dados pessoais
 
 RE_PESSOAIS = [
-    re.compile(r"\b(?:bloco|bl\.?)\s*[A-Z]\b[,]?", re.IGNORECASE),
-    re.compile(r"\b(?:apto|apartamento|ap\.?|unidade)\s*\d+\w*", re.IGNORECASE),
+    # unidade = (bloco X) + apto/apartamento/unidade + número; "bloco B" sozinho fica (FR-012)
+    re.compile(
+        r"\b(?:(?:bloco|bl\.?)\s*[A-Z]\b,?\s*)?(?:apto|apartamento|ap\.?|unidade)\s*\d+\w*",
+        re.IGNORECASE,
+    ),
     re.compile(r"\(?\d{2}\)?\s?9?\d{4}-?\d{4}"),
 ]
 RE_NOMES_ATA = re.compile(

@@ -4,6 +4,7 @@ import br.com.sind.core.model.Artigo
 import br.com.sind.core.model.Assunto
 import br.com.sind.core.model.Condominio
 import br.com.sind.core.model.Documento
+import br.com.sind.core.model.DocumentoCompleto
 import br.com.sind.core.model.EventoPergunta
 import br.com.sind.core.model.PerguntaPendente
 import br.com.sind.core.model.ResumoSemana
@@ -43,6 +44,12 @@ interface SindRepository {
 
     /** (GET /fontes/{id}) Artigo completo para o visualizador. */
     suspend fun artigo(fonteId: String): Artigo?
+
+    /**
+     * (GET /documentos/{id}) Feature 003: documento inteiro em blocos. null = não disponível
+     * (modo fictício); falha de rede lança exceção.
+     */
+    suspend fun documentoCompleto(documentoId: String): DocumentoCompleto? = null
 
     // ----- Área do síndico -----
 

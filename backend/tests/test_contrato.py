@@ -140,7 +140,16 @@ def test_respondida_formato(cliente):
     j = r.json()
     assert j["status"] == "respondida"
     f = j["resposta"]["fontes"][0]
-    assert set(f) == {"id", "documento", "artigo", "pagina", "atualizadoEm", "trecho", "grifo"}
+    assert set(f) == {
+        "id",
+        "documento",
+        "artigo",
+        "pagina",
+        "atualizadoEm",
+        "trecho",
+        "grifo",
+        "documentoId",
+    }
     assert (f["documento"], f["artigo"], f["pagina"], f["atualizadoEm"]) == (
         "Ata da AGE de 22/06/2023",
         "Item 2",
@@ -302,3 +311,54 @@ def test_domingo_sem_alteracao(cliente):
     )
     assert r["fontes"][0]["documento"] == "Ata da AGE de 12/03/2025"
     assert "alteracao" not in r or r["alteracao"] is None
+
+
+def test_bloco_sozinho_nao_e_dado_pessoal(cliente):
+    # FR-012: "bloco B" é parte do prédio; só "bloco B apto 302" é unidade.
+    saida = {
+        "encontrado": True,
+        "abertura": "Sim.",
+        "frase": "Haverá manutenção nos elevadores do bloco B.",
+        "fontes": [{"trecho_id": "T1", "grifo": "das 8h às 22h"}],
+    }
+    r = (
+        cliente(PorteiroFalso(), MotorFalso([PISCINA], [saida]))
+        .post("/perguntas", json={"pergunta": "Vai ter manutenção nos elevadores?"})
+        .json()
+    )
+    assert "bloco B" in r["resposta"]["frase"]
+
+
+def test_fonte_traz_documento_id(cliente):
+    # Feature 003: a fonte diz qual documento abrir no app.
+    saida = {
+        "encontrado": True,
+        "abertura": "Das 8h às 22h.",
+        "frase": "Todos os dias.",
+        "fontes": [{"trecho_id": "T1", "grifo": "das 8h às 22h"}],
+    }
+    f = (
+        cliente(PorteiroFalso(), MotorFalso([PISCINA], [saida]))
+        .post("/perguntas", json={"pergunta": "Qual o horário da piscina?"})
+        .json()["resposta"]["fontes"][0]
+    )
+    assert f["documentoId"] == "age-2306"
+
+
+def test_documento_completo(monkeypatch):
+    monkeypatch.setattr(
+        "app.main.documentos",
+        lambda: {
+            "reg": {
+                "id": "reg",
+                "documento": "Regimento Interno 2024",
+                "tipo": "regimento",
+                "data": "10/02/2024",
+                "blocos": [{"ref": "Art. 14, § 2º", "pagina": 7, "texto": "§ 2º Aos sábados…"}],
+            }
+        },
+    )
+    c = TestClient(main.app)
+    r = c.get("/documentos/reg")
+    assert r.status_code == 200 and r.json()["blocos"][0]["pagina"] == 7
+    assert c.get("/documentos/xyz").status_code == 404

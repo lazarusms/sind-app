@@ -101,4 +101,16 @@ class PerguntasApiTest {
     @Test fun `corpo enviado tem so a pergunta`() {
         assertEquals("""{"pergunta":"Qual o horário da piscina?"}""", PerguntasApi.corpo("Qual o horário da piscina?"))
     }
+
+    @Test fun `fonte traz documentoId e documento completo decodifica`() {
+        val json = respondida.replace("\"grifo\":\"das 8h às 22h\"}", "\"grifo\":\"das 8h às 22h\",\"documentoId\":\"age-2306\"}")
+        val ev = PerguntasApi.decodificar(json) as EventoPergunta.Respondida
+        assertEquals("age-2306", ev.resposta.fontes.single().documentoId)
+        val doc = PerguntasApi.decodificarDocumento(
+            """{"id":"reg","documento":"Regimento Interno 2024","tipo":"regimento","data":"10/02/2024",
+               "blocos":[{"ref":"Art. 14, § 2º","pagina":7,"texto":"§ 2º Aos sábados"}]}""",
+        )
+        assertEquals(7, doc.blocos.single().pagina)
+        assertEquals("Art. 14, § 2º", doc.blocos.single().ref)
+    }
 }

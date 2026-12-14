@@ -1,5 +1,6 @@
 package br.com.sind.ui.chat
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -89,7 +90,15 @@ fun ChatScreen(
     }
 
     Column(Modifier.fillMaxSize().imePadding()) {
-        SindTopBar(onDocuments = onDocuments, onMenu = onMenu)
+        // Feature 003: com perguntas na conversa, "Voltar ao início" (botão e voltar do Android).
+        val temConversa = s.turnos.isNotEmpty()
+        BackHandler(enabled = temConversa) { vm.voltarAoInicio() }
+        SindTopBar(
+            onBack = if (temConversa) vm::voltarAoInicio else null,
+            backDescription = "Voltar ao início",
+            onDocuments = onDocuments,
+            onMenu = onMenu,
+        )
 
         BoxWithConstraints(Modifier.weight(1f)) {
             val largura = maxWidth

@@ -11,8 +11,8 @@ from fastapi import Depends, FastAPI
 from fastapi.responses import JSONResponse
 
 from app import config, demo
-from app.indice import IndiceAusente, carregar
-from app.modelos import PerguntaIn, Resultado
+from app.indice import IndiceAusente, carregar, documentos
+from app.modelos import DocumentoCompleto, PerguntaIn, Resultado
 from app.porteiro import Porteiro, PorteiroIndisponivel
 from app.prompts import MENSAGENS_RECUSA
 from app.rag import MotorRAG, responder
@@ -115,6 +115,18 @@ def perguntar(
         evento["alteracao"] = resultado.resposta.alteracao is not None
     fim(resultado, resultado.status)
     return resultado
+
+
+@app.get("/documentos/{doc_id}", response_model=DocumentoCompleto)
+def documento(doc_id: str):
+    """Feature 003: texto completo de um documento, em blocos (artigo/item) com a página."""
+    try:
+        docs = documentos()
+    except IndiceAusente as e:
+        return _erro_503(str(e))
+    if doc_id not in docs:
+        return JSONResponse(status_code=404, content={"erro": "nao_encontrado"})
+    return docs[doc_id]
 
 
 @app.get("/saude")

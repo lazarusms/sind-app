@@ -111,3 +111,11 @@ def catalogo_contagens() -> dict:
     if not config.CATALOGO_JSON.exists():
         raise IndiceAusente("Catálogo não encontrado. Rode: uv run python ingest.py")
     return json.loads(config.CATALOGO_JSON.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def documentos() -> dict:
+    """Feature 003: texto completo de cada documento (gerado pelo ingest.py)."""
+    if not config.DOCUMENTOS_JSON.exists():
+        raise IndiceAusente("Documentos não encontrados. Rode: uv run python ingest.py")
+    return json.loads(config.DOCUMENTOS_JSON.read_text(encoding="utf-8"))

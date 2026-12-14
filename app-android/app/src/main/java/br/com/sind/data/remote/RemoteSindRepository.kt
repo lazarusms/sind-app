@@ -1,6 +1,7 @@
 package br.com.sind.data.remote
 
 import br.com.sind.core.model.Artigo
+import br.com.sind.core.model.DocumentoCompleto
 import br.com.sind.core.model.DocumentoConsultado
 import br.com.sind.core.model.EstadoLeitura
 import br.com.sind.core.model.EventoPergunta
@@ -64,6 +65,21 @@ class RemoteSindRepository(
             throw SindApiException("HTTP ${resposta.codigo}", httpStatus = resposta.codigo)
         }
         PerguntasApi.decodificar(resposta.corpo)
+    }
+
+    /** Feature 003: GET /documentos/{id}. 404 → null; rede/5xx → SindApiException. */
+    override suspend fun documentoCompleto(documentoId: String): DocumentoCompleto? = withContext(io) {
+        if (documentoId.isBlank()) return@withContext null
+        val r = try {
+            transporte.get("${baseUrl.trimEnd('/')}/documentos/$documentoId")
+        } catch (e: IOException) {
+            throw SindApiException("Backend inacessível: ${e.javaClass.simpleName}", cause = e)
+        }
+        when (r.codigo) {
+            200 -> PerguntasApi.decodificarDocumento(r.corpo)
+            404 -> null
+            else -> throw SindApiException("HTTP ${r.codigo}", httpStatus = r.codigo)
+        }
     }
 
     override suspend fun artigo(fonteId: String): Artigo? {

@@ -31,6 +31,8 @@ class Fonte(BaseModel):
     atualizadoEm: str = Field(pattern=r"^\d{2}/\d{2}/\d{4}$")
     trecho: str
     grifo: str
+    # Feature 003: id do documento (conv, reg, age-2306…) para o app abrir o documento completo.
+    documentoId: str = ""
 
 
 class Alteracao(BaseModel):
@@ -48,6 +50,22 @@ class Resposta(BaseModel):
 class LocalProcurado(BaseModel):
     nome: str
     detalhe: str
+
+
+class BlocoDocumento(BaseModel):
+    ref: str
+    pagina: int
+    texto: str
+
+
+class DocumentoCompleto(BaseModel):
+    """Feature 003: GET /documentos/{id}."""
+
+    id: str
+    documento: str
+    tipo: str
+    data: str
+    blocos: list[BlocoDocumento]
 
 
 class Resultado(BaseModel):
