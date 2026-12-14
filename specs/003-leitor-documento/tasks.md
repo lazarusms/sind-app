@@ -32,3 +32,10 @@
 - [x] T016 Rodar testes do backend (contrato/recuperação/llm) e do app; `assembleDebug`
 - [x] T017 Emulador: screenshots do documento aberto no artigo, voltar ao início e navegação
 - [x] T018 README do app e quickstart
+
+## Phase 6: Emenda 14/12 — Biblioteca real (US4)
+
+- [x] T019 [US4] contrato (001): `GET /documentos` (lista)
+- [x] T020 [US4] `backend/app/main.py` + `indice.py`: lista do catálogo com resumo e artigos alterados; teste de contrato
+- [x] T021 [US4] app: `Documento.abrivel`; `RemoteSindRepository.documentos()` (GET); Biblioteca abre o leitor; linha do início
+- [x] T022 [US4] testes do app e do backend; emulador; commit

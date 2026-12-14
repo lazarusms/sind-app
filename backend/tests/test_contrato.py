@@ -362,3 +362,14 @@ def test_documento_completo(monkeypatch):
     r = c.get("/documentos/reg")
     assert r.status_code == 200 and r.json()["blocos"][0]["pagina"] == 7
     assert c.get("/documentos/xyz").status_code == 404
+
+
+def test_biblioteca_lista_documentos_reais(indice_pronto):
+    # Emenda 003: os 5 documentos indexados, com artigos alterados por ata.
+    r = TestClient(main.app).get("/documentos")
+    assert r.status_code == 200
+    itens = {i["id"]: i for i in r.json()}
+    assert set(itens) == {"conv", "reg", "age-2306", "age-2501", "age-2503"}
+    assert itens["reg"]["alterados"] == ["Art. 14", "Art. 25"]
+    assert itens["reg"]["resumo"] == "35 artigos" and itens["age-2306"]["resumo"] == "3 itens"
+    assert itens["conv"]["alterados"] == []

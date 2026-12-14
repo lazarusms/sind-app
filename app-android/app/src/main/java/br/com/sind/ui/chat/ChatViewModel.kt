@@ -11,6 +11,7 @@ import br.com.sind.core.model.DocumentoConsultado
 import br.com.sind.core.model.EventoPergunta
 import br.com.sind.core.model.LocalProcurado
 import br.com.sind.core.model.Resposta
+import br.com.sind.core.model.TipoDocumento
 import br.com.sind.core.validation.Pergunta
 import br.com.sind.core.validation.Validacao
 import br.com.sind.core.validation.mensagemOuNull
@@ -46,6 +47,8 @@ data class ChatUiState(
     val entrada: String = "",
     val erroEntrada: String? = null,
     val turnos: List<Turno> = emptyList(),
+    /** Emenda 003 (FR-009): linha de documentos do início, da mesma lista da Biblioteca. */
+    val resumoDocumentos: String = "Regimento 2024 · Convenção · atas",
 ) {
     val ocupado: Boolean get() = turnos.lastOrNull()?.estado is EstadoTurno.Consultando
     val podeEnviar: Boolean get() = !ocupado && Pergunta.podeEnviar(entrada)
@@ -68,6 +71,12 @@ class ChatViewModel(private val repo: SindRepository) : ViewModel() {
         viewModelScope.launch {
             val a = repo.assuntos()
             _state.update { it.copy(assuntos = a) }
+        }
+        viewModelScope.launch {
+            runCatching { repo.documentos() }.onSuccess { docs ->
+                val atas = docs.count { it.tipo == TipoDocumento.Ata }
+                _state.update { it.copy(resumoDocumentos = "Regimento 2024 · Convenção · $atas atas") }
+            }
         }
     }
 

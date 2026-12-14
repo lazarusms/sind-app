@@ -113,4 +113,19 @@ class PerguntasApiTest {
         assertEquals(7, doc.blocos.single().pagina)
         assertEquals("Art. 14, § 2º", doc.blocos.single().ref)
     }
+
+    @Test fun `biblioteca do backend vira documentos abriveis com status`() {
+        val docs = PerguntasApi.decodificarBiblioteca(
+            """[{"id":"reg","documento":"Regimento Interno 2024","tipo":"regimento","data":"10/02/2024",
+                 "dataIso":"2024-02-10","resumo":"35 artigos","alterados":["Art. 14","Art. 25"]},
+                {"id":"age-2503","documento":"Ata da AGE de 12/03/2025","tipo":"ata","data":"12/03/2025",
+                 "dataIso":"2025-03-12","resumo":"2 itens","alterados":[]}]""",
+        )
+        val reg = docs.first()
+        assertEquals(br.com.sind.core.model.StatusDocumento.RevogadoEmParte, reg.status)
+        assertEquals("35 artigos · Arts. 14 e 25 alterados por ata", reg.descricao)
+        assertTrue(docs.all { it.abrivel })
+        assertEquals(br.com.sind.core.model.TipoDocumento.Ata, docs[1].tipo)
+        assertEquals("2025-03-12", docs[1].data)
+    }
 }

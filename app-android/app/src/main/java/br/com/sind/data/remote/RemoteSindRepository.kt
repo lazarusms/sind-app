@@ -1,6 +1,7 @@
 package br.com.sind.data.remote
 
 import br.com.sind.core.model.Artigo
+import br.com.sind.core.model.Documento
 import br.com.sind.core.model.DocumentoCompleto
 import br.com.sind.core.model.DocumentoConsultado
 import br.com.sind.core.model.EstadoLeitura
@@ -65,6 +66,17 @@ class RemoteSindRepository(
             throw SindApiException("HTTP ${resposta.codigo}", httpStatus = resposta.codigo)
         }
         PerguntasApi.decodificar(resposta.corpo)
+    }
+
+    /** Emenda 003: Biblioteca com os documentos reais do backend (GET /documentos). */
+    override suspend fun documentos(): List<Documento> = withContext(io) {
+        val r = try {
+            transporte.get("${baseUrl.trimEnd('/')}/documentos")
+        } catch (e: IOException) {
+            throw SindApiException("Backend inacessível: ${e.javaClass.simpleName}", cause = e)
+        }
+        if (r.codigo != 200) throw SindApiException("HTTP ${r.codigo}", httpStatus = r.codigo)
+        PerguntasApi.decodificarBiblioteca(r.corpo)
     }
 
     /** Feature 003: GET /documentos/{id}. 404 → null; rede/5xx → SindApiException. */

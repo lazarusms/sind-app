@@ -115,6 +115,7 @@ fun SindApp(settings: AppSettings, appViewModel: AppViewModel) {
                     LibraryScreen(
                         onBack = { backStack.removeLastOrNull() },
                         onMenu = { backStack.add(Route.Settings) },
+                        onOpen = { d -> backStack.add(Route.Documento(d.id, "", "")) },
                     )
                     }
                 }

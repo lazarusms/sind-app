@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse
 
 from app import config, demo
 from app.indice import IndiceAusente, carregar, documentos
-from app.modelos import DocumentoCompleto, PerguntaIn, Resultado
+from app.modelos import DocumentoCompleto, ItemBiblioteca, PerguntaIn, Resultado
 from app.porteiro import Porteiro, PorteiroIndisponivel
 from app.prompts import MENSAGENS_RECUSA
 from app.rag import MotorRAG, responder
@@ -115,6 +115,47 @@ def perguntar(
         evento["alteracao"] = resultado.resposta.alteracao is not None
     fim(resultado, resultado.status)
     return resultado
+
+
+@app.get("/documentos", response_model=list[ItemBiblioteca])
+def biblioteca():
+    """Emenda 003: os documentos que o Sind consulta, com resumo e artigos alterados por ata."""
+    from app.documentos import POR_ID
+    from app.rag import RE_ALTERA
+
+    try:
+        docs = documentos()
+    except IndiceAusente as e:
+        return _erro_503(str(e))
+    alteracoes = [
+        (m.group(1), m.group(3).strip())
+        for d in docs.values()
+        if d["tipo"] == "ata"
+        for b in d["blocos"]
+        if (m := RE_ALTERA.search(b["texto"]))
+    ]
+    itens = []
+    for d in docs.values():
+        refs = {b["ref"].split(",")[0] for b in d["blocos"]}
+        n_art = len([r for r in refs if r.startswith("Art.")])
+        n_itens = len([r for r in refs if r.startswith("Item")])
+        resumo = f"{n_art} artigos" if n_art else f"{n_itens} itens"
+        alterados = sorted(
+            {art for art, alvo in alteracoes if d["documento"].lower() in alvo.lower()},
+            key=lambda a: int("".join(ch for ch in a if ch.isdigit()) or 0),
+        )
+        itens.append(
+            {
+                "id": d["id"],
+                "documento": d["documento"],
+                "tipo": d["tipo"],
+                "data": d["data"],
+                "dataIso": POR_ID[d["id"]].data,
+                "resumo": resumo,
+                "alterados": alterados,
+            }
+        )
+    return itens
 
 
 @app.get("/documentos/{doc_id}", response_model=DocumentoCompleto)

@@ -116,6 +116,28 @@ paths:
               examples:
                 sem_indice:
                   value: { erro: indisponivel, detalhe: "Índice não encontrado. Rode: uv run python ingest.py" }
+  /documentos:
+    get:
+      summary: Lista os documentos que o Sind consulta (emenda da feature 003)
+      operationId: biblioteca
+      responses:
+        '200':
+          description: Um item por documento indexado.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ItemBiblioteca' }
+              examples:
+                lista:
+                  value:
+                    - { id: reg, documento: "Regimento Interno 2024", tipo: regimento, data: "10/02/2024", dataIso: "2024-02-10", resumo: "35 artigos", alterados: ["Art. 14", "Art. 25"] }
+                    - { id: age-2503, documento: "Ata da AGE de 12/03/2025", tipo: ata, data: "12/03/2025", dataIso: "2025-03-12", resumo: "2 itens", alterados: [] }
+        '503':
+          description: Índice/documentos não gerados.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
   /documentos/{id}:
     get:
       summary: Texto completo de um documento, em blocos com a página (feature 003)
@@ -257,6 +279,20 @@ components:
       properties:
         nome: { type: string }
         detalhe: { type: string }
+    ItemBiblioteca:
+      type: object
+      required: [id, documento, tipo, data, dataIso, resumo, alterados]
+      properties:
+        id: { type: string }
+        documento: { type: string }
+        tipo: { type: string, enum: [convencao, regimento, ata] }
+        data: { type: string, description: DD/MM/AAAA }
+        dataIso: { type: string, format: date }
+        resumo: { type: string, examples: ["35 artigos", "3 itens"] }
+        alterados:
+          type: array
+          description: Artigos deste documento alterados por ata posterior.
+          items: { type: string }
     BlocoDocumento:
       type: object
       required: [ref, pagina, texto]

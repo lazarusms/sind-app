@@ -2,7 +2,11 @@ package br.com.sind.data.remote
 
 import br.com.sind.core.model.Alteracao
 import br.com.sind.core.model.BlocoDocumento
+import br.com.sind.core.model.Documento
 import br.com.sind.core.model.DocumentoCompleto
+import br.com.sind.core.model.StatusDocumento
+import br.com.sind.core.model.TipoDocumento
+import kotlinx.serialization.builtins.ListSerializer
 import br.com.sind.core.model.EventoPergunta
 import br.com.sind.core.model.Fonte
 import br.com.sind.core.model.LocalProcurado
@@ -50,6 +54,17 @@ data class FonteDto(
     val trecho: String,
     val grifo: String,
     val documentoId: String = "",
+)
+
+@Serializable
+data class ItemBibliotecaDto(
+    val id: String,
+    val documento: String,
+    val tipo: String,
+    val data: String,
+    val dataIso: String,
+    val resumo: String,
+    val alterados: List<String> = emptyList(),
 )
 
 @Serializable
@@ -121,6 +136,40 @@ object PerguntasApi {
         id = id, documento = documento, artigo = artigo, pagina = pagina,
         atualizadoEm = atualizadoEm, trecho = trecho, grifo = grifo, documentoId = documentoId,
     )
+
+    /** Emenda 003: JSON de GET /documentos → itens da Biblioteca (abríveis). */
+    fun decodificarBiblioteca(texto: String): List<Documento> {
+        val dtos = try {
+            json.decodeFromString(ListSerializer(ItemBibliotecaDto.serializer()), texto)
+        } catch (e: SerializationException) {
+            throw SindApiException("Biblioteca fora do contrato", cause = e)
+        } catch (e: IllegalArgumentException) {
+            throw SindApiException("Biblioteca fora do contrato", cause = e)
+        }
+        return dtos.map { d ->
+            val alterados = d.alterados
+            val descricao = when {
+                alterados.isNotEmpty() ->
+                    "${d.resumo} · ${if (alterados.size == 1) "Art." else "Arts."} " +
+                        alterados.joinToString(" e ") { it.removePrefix("Art. ") } +
+                        " alterado${if (alterados.size == 1) "" else "s"} por ata"
+                else -> "${d.resumo} · ${d.data}"
+            }
+            Documento(
+                id = d.id,
+                nome = d.documento,
+                descricao = descricao,
+                tipo = when (d.tipo) {
+                    "convencao" -> TipoDocumento.Convencao
+                    "regimento" -> TipoDocumento.Regimento
+                    else -> TipoDocumento.Ata
+                },
+                data = d.dataIso,
+                status = if (alterados.isNotEmpty()) StatusDocumento.RevogadoEmParte else StatusDocumento.Vigente,
+                abrivel = true,
+            )
+        }
+    }
 
     /** Feature 003: JSON de GET /documentos/{id} → domínio. */
     fun decodificarDocumento(texto: String): DocumentoCompleto {

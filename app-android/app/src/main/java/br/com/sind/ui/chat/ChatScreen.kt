@@ -202,7 +202,7 @@ private fun HomeContent(
         ) {
             Icon(SindIcons.Check, null, tint = c.success, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Regimento 2024 · Convenção · 6 atas", style = t.small, color = c.ink, modifier = Modifier.weight(1f))
+            Text(state.resumoDocumentos, style = t.small, color = c.ink, modifier = Modifier.weight(1f))
             Text("ver", style = t.smallStrong, color = c.secondary)
         }
 

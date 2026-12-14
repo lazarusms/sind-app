@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import br.com.sind.SindApplication
+import br.com.sind.data.FakeSindRepository
 import br.com.sind.core.designsystem.CenteredMessage
 import br.com.sind.core.designsystem.DotStyle
 import br.com.sind.core.designsystem.HLine
@@ -48,11 +49,16 @@ fun ordenarDocumentos(docs: List<Documento>): List<Documento> =
 
 /** 08 · Biblioteca de documentos. */
 @Composable
-fun LibraryScreen(onBack: () -> Unit, onMenu: () -> Unit) {
+fun LibraryScreen(onBack: () -> Unit, onMenu: () -> Unit, onOpen: (Documento) -> Unit = {}) {
     val c = SindTheme.colors
     val t = SindTheme.type
     val container = (LocalContext.current.applicationContext as SindApplication).container
-    val docs by produceState<List<Documento>?>(null) { value = ordenarDocumentos(container.repository.documentos()) }
+    // Emenda 003: com backend, a lista vem de GET /documentos; se falhar, cai no fictício.
+    val docs by produceState<List<Documento>?>(null) {
+        value = ordenarDocumentos(
+            runCatching { container.repository.documentos() }.getOrElse { FakeSindRepository().documentos() },
+        )
+    }
 
     Column(Modifier.fillMaxSize()) {
         SindTopBar(title = "Documentos", onBack = onBack, onMenu = onMenu)
@@ -64,18 +70,19 @@ fun LibraryScreen(onBack: () -> Unit, onMenu: () -> Unit) {
         LazyColumn(contentPadding = PaddingValues(horizontal = SindSpace.screen, vertical = 14.dp)) {
             item {
                 Text(
-                    "Residencial Jardim das Palmeiras (fictício) · ${lista.size} documentos",
+                    "Residencial Jardim das Palmeiras (fictício) · ${lista.size} documentos" +
+                        if (lista.any { it.abrivel }) " · toque para ler" else "",
                     style = t.caption, color = c.secondary,
                     modifier = Modifier.padding(bottom = 6.dp),
                 )
             }
-            items(lista, key = { it.id }) { d -> DocumentRow(d) }
+            items(lista, key = { it.id }) { d -> DocumentRow(d) { onOpen(d) } }
         }
     }
 }
 
 @Composable
-private fun DocumentRow(d: Documento) {
+private fun DocumentRow(d: Documento, onOpen: () -> Unit) {
     val c = SindTheme.colors
     val t = SindTheme.type
     Column {
@@ -83,8 +90,8 @@ private fun DocumentRow(d: Documento) {
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 64.dp)
-                // Abrir o PDF na 1ª página: não implementado (precisa do backend).
-                .clickable(role = Role.Button, enabled = d.status != StatusDocumento.Processando) {}
+                // Emenda 003: documentos do backend abrem o leitor no início.
+                .clickable(role = Role.Button, enabled = d.abrivel, onClick = onOpen)
                 .padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

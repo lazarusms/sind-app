@@ -68,6 +68,18 @@ class DocumentoCompleto(BaseModel):
     blocos: list[BlocoDocumento]
 
 
+class ItemBiblioteca(BaseModel):
+    """Emenda 003 (14/12): GET /documentos."""
+
+    id: str
+    documento: str
+    tipo: str
+    data: str  # DD/MM/AAAA
+    dataIso: str
+    resumo: str  # "35 artigos" / "3 itens"
+    alterados: list[str]  # artigos alterados por ata posterior, ex.: ["Art. 14", "Art. 25"]
+
+
 class Resultado(BaseModel):
     """Envelope com um dos três status. Campos que não se aplicam ficam fora do JSON."""
 

@@ -104,6 +104,8 @@ data class Documento(
     /** ISO (yyyy-MM-dd), usado para ordenar. */
     val data: String,
     val status: StatusDocumento,
+    /** Emenda 003: true quando vem do backend e pode abrir o documento completo. */
+    val abrivel: Boolean = false,
 )
 
 /** Artigo completo para o visualizador de fonte. */
