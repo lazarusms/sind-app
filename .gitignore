@@ -24,3 +24,6 @@ local.properties
 0*-*.html
 05-prompt-claude-design.md
 visao-geral-disciplina.txt
+
+# Log de prompts do hook (fica só no disco)
+logs/
