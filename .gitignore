@@ -27,3 +27,7 @@ visao-geral-disciplina.txt
 
 # Log de prompts do hook (fica só no disco)
 logs/
+
+# Material de apresentação (fica só no disco)
+docs/apresentacao/
+app-android/docs/demo/video/
